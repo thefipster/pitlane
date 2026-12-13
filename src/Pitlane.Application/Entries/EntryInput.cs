@@ -26,6 +26,9 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>The entry this one follows up on: same car, any date, no cycles (SPEC §2.3).</summary>
+    public int? FollowsEntryId { get; set; }
+
     /// <summary>When the next inspection is due. Only kept for <see cref="EntryCategory.Inspection"/> entries.</summary>
     public DateOnly? NextDueDate { get; set; }
 
@@ -38,6 +41,7 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        FollowsEntryId = entry.FollowsEntryId,
         NextDueDate = entry.NextDueDate,
     };
 
@@ -50,6 +54,7 @@ public sealed class EntryInput
     {
         var input = From(entry);
         input.Date = today;
+        input.FollowsEntryId = null;
         return input;
     }
 }

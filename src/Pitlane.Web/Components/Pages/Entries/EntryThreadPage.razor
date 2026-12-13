@@ -1,0 +1,91 @@
+@page "/cars/{CarId:int}/entries/{EntryId:int}/thread"
+@implements IDisposable
+@inject CarService Cars
+@inject EntryService Entries
+@inject EntryThreadService Threads
+@inject PitlaneFormatter Format
+
+@* Thread view (SPEC §2.3): the whole follow-up tree of any entry, root first, with the thread's total cost. *@
+<PageTitle>Thread · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Thread")</SectionContent>
+
+@if (_loaded && (_car is null || _thread is null))
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Entry not found</h1>
+            <p class="lede">This entry doesn't exist. It may have been deleted.</p>
+        </div>
+        <a class="btn secondary" href="@TimelineHref">Back to the timeline</a>
+    </div>
+}
+else if (_car is not null && _thread is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Thread</h1>
+            <p class="lede">
+                @_thread.Root.Entry.Title, for @_car.Name.
+                @(_thread.Count == 1 ? "1 entry" : $"{_thread.Count} entries"),
+                <b class="thread-total @(_thread.Total < 0 ? "credit" : null)">@Format.Money(_thread.Total)</b> in total.
+            </p>
+        </div>
+        <a class="btn secondary" href="@TimelineHref">Back to the timeline</a>
+    </div>
+
+    <ol class="thread">
+        @foreach (var node in _thread.Nodes)
+        {
+            <li class="thread-node @(node.Entry.Id == EntryId ? "current" : null)" style="--depth: @node.Depth; --c: @CategoryStyle.ColorVar(node.Entry.Category)">
+                <a href="@($"cars/{CarId}/entries/{node.Entry.Id}/edit")">
+                    <span class="thread-date">@Format.Date(node.Entry.Date)</span>
+                    <span class="thread-title">@node.Entry.Title</span>
+                    <span class="thread-amount @(node.Entry.Amount < 0 ? "credit" : null)">@Format.Money(node.Entry.Amount)</span>
+                    <span class="thread-category">@node.Entry.Category.DisplayName()@(node.Entry.Odometer is { } km ? $", {Format.Km(km)}" : null)</span>
+                </a>
+            </li>
+        }
+    </ol>
+}
+
+@code {
+    [Parameter] public int CarId { get; set; }
+
+    [Parameter] public int EntryId { get; set; }
+
+    private Car? _car;
+    private EntryThread? _thread;
+    private bool _loaded;
+
+    private string TimelineHref => $"cars/{CarId}";
+
+    protected override async Task OnInitializedAsync() => Entries.Changed += OnEntriesChanged;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        _thread = await Threads.GetAsync(EntryId);
+        if (_thread is not null && _thread.Root.Entry.CarId != CarId)
+        {
+            _thread = null;
+        }
+
+        _loaded = true;
+    }
+
+    private void OnEntriesChanged(int carId)
+    {
+        if (carId == CarId)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    public void Dispose() => Entries.Changed -= OnEntriesChanged;
+}

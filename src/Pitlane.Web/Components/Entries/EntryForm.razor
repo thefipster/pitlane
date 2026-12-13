@@ -1,5 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @inject PitlaneFormatter Format
+@inject EntryThreadService Threads
 
 @* Add and edit form for an entry (SPEC §2.2 base fields). Category-specific fields go in their own blocks below the base fields. *@
 <EditForm Model="Model" OnValidSubmit="SubmitAsync" class="entry-form">
@@ -33,6 +34,11 @@
                        HelperText="When the next inspection is due" />
     }
 
+    <MudAutocomplete T="Entry" Value="_follows" ValueChanged="SetFollows" SearchFunc="SearchFollowsAsync"
+                     ToStringFunc="@(e => e is null ? null : Describe(e))" Label="Follows" Clearable="true"
+                     ResetValueOnEmptyText="true" MaxItems="null" Placeholder="None. Search date, title or amount"
+                     HelperText="The earlier entry this one follows up on, e.g. the failed inspection before a repair" />
+
     <MudTextField T="string" @bind-Value="Model.Notes" Label="Notes" Lines="3" Sizing="InputSizing.Auto" />
 
     @if (_error is not null)
@@ -57,10 +63,39 @@
     /// <summary>Saves the entry; a <see cref="ValidationException"/> is shown on the form.</summary>
     [Parameter, EditorRequired] public Func<EntryInput, Task> OnSubmit { get; set; } = null!;
 
+    /// <summary>The car the entry belongs to; the Follows list offers its entries.</summary>
+    [Parameter, EditorRequired] public int CarId { get; set; }
+
+    /// <summary>The entry being edited, or <c>null</c> for a new one (its own follow-ups are not offered).</summary>
+    [Parameter] public int? EntryId { get; set; }
+
     /// <summary>More buttons for the action bar, e.g. Delete on the edit page.</summary>
     [Parameter] public RenderFragment? ExtraActions { get; set; }
 
     private string? _error;
+    private IReadOnlyList<Entry> _candidates = [];
+    private Entry? _follows;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _candidates = await Threads.GetFollowUpCandidatesAsync(CarId, EntryId);
+        _follows = _candidates.FirstOrDefault(e => e.Id == Model.FollowsEntryId);
+    }
+
+    private string Describe(Entry entry) => $"{Format.Date(entry.Date)} · {entry.Title} · {Format.Money(entry.Amount)}";
+
+    private void SetFollows(Entry? entry)
+    {
+        _follows = entry;
+        Model.FollowsEntryId = entry?.Id;
+    }
+
+    private Task<IEnumerable<Entry>> SearchFollowsAsync(string? text, CancellationToken cancellationToken)
+    {
+        var terms = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var matches = _candidates.Where(e => terms.All(t => Describe(e).Contains(t, StringComparison.CurrentCultureIgnoreCase)));
+        return Task.FromResult(matches);
+    }
     private bool _saving;
 
     private DateTime? Date
