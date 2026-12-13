@@ -1,0 +1,9 @@
+@page "/cars/{Id:int}/statistics"
+
+<CarPage CarId="Id">
+    <p class="lede">Statistics appear here once the car has entries.</p>
+</CarPage>
+
+@code {
+    [Parameter] public int Id { get; set; }
+}

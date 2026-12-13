@@ -1,0 +1,92 @@
+@using System.ComponentModel.DataAnnotations
+@inject PitlaneFormatter Format
+
+@* Create and edit form for a car. Only the name is required. No purchase price: that is a Purchase entry. *@
+<EditForm Model="Model" OnValidSubmit="SubmitAsync" class="car-form">
+    <DataAnnotationsValidator />
+
+    <MudTextField T="string" @bind-Value="Model.Name" For="@(() => Model.Name)" Label="Name" Required="true"
+                  RequiredError="Give the car a name." HelperText="How you call it, e.g. Golf" AutoFocus="true" />
+
+    <div class="car-form-pair">
+        <MudTextField T="string" @bind-Value="Model.Make" For="@(() => Model.Make)" Label="Make" />
+        <MudTextField T="string" @bind-Value="Model.Model" For="@(() => Model.Model)" Label="Model" />
+    </div>
+
+    <div class="car-form-pair">
+        <MudNumericField T="int?" @bind-Value="Model.Year" For="@(() => Model.Year)" Label="Year" Culture="Format.Culture"
+                         Format="0" HideSpinButtons="true" />
+        <MudSelect T="FuelType?" @bind-Value="Model.FuelType" Label="Fuel type" Clearable="true">
+            @foreach (var fuel in Enum.GetValues<FuelType>())
+            {
+                <MudSelectItem T="FuelType?" Value="@fuel">@fuel</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+
+    <div class="car-form-pair">
+        <MudTextField T="string" @bind-Value="Model.LicensePlate" For="@(() => Model.LicensePlate)" Label="License plate" />
+        <MudTextField T="string" @bind-Value="Model.Vin" For="@(() => Model.Vin)" Label="VIN" />
+    </div>
+
+    <MudTextField T="string" @bind-Value="Model.Notes" Label="Notes" Lines="3" Sizing="InputSizing.Auto" />
+
+    <fieldset class="car-form-sale">
+        <legend>Sale</legend>
+        <p class="car-form-hint">Fill in when you sell the car. The sale price reduces its net cost.</p>
+        <div class="car-form-pair">
+            <MudDatePicker @bind-Date="SaleDate" Label="Sale date" Culture="Format.Culture" Clearable="true" />
+            <MudNumericField T="decimal?" @bind-Value="Model.SalePrice" For="@(() => Model.SalePrice)" Label="Sale price"
+                             Culture="Format.Culture" HideSpinButtons="true"
+                             Adornment="Adornment.End" AdornmentText="@Format.CurrencySymbol" />
+        </div>
+    </fieldset>
+
+    @if (_error is not null)
+    {
+        <p class="car-form-error" role="alert">@_error</p>
+    }
+
+    <div class="car-form-actions">
+        <button type="submit" class="btn" disabled="@_saving">@SubmitLabel</button>
+        <a class="btn secondary" href="@CancelHref">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public CarInput Model { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string SubmitLabel { get; set; } = "Save car";
+
+    [Parameter, EditorRequired] public string CancelHref { get; set; } = "";
+
+    /// <summary>Saves the car; a <see cref="ValidationException"/> is shown on the form.</summary>
+    [Parameter, EditorRequired] public Func<CarInput, Task> OnSubmit { get; set; } = null!;
+
+    private string? _error;
+    private bool _saving;
+
+    private DateTime? SaleDate
+    {
+        get => Model.SaleDate?.ToDateTime(TimeOnly.MinValue);
+        set => Model.SaleDate = value is { } date ? DateOnly.FromDateTime(date) : null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _saving = true;
+        try
+        {
+            await OnSubmit(Model);
+        }
+        catch (ValidationException ex)
+        {
+            _error = ex.ValidationResult.ErrorMessage ?? ex.Message;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

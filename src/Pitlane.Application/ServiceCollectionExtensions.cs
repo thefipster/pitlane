@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Pitlane.Application.Cars;
 using Pitlane.Application.Formatting;
 using Pitlane.Application.Persistence;
 
@@ -11,7 +12,8 @@ public static class ServiceCollectionExtensions
     /// <summary>Registers the application services and the SQLite-backed persistence.</summary>
     public static IServiceCollection AddPitlaneApplication(this IServiceCollection services, string connectionString)
     {
-        services.AddDbContext<PitlaneDbContext>(options => options.UseSqlite(connectionString));
+        services.AddDbContextFactory<PitlaneDbContext>(options => options.UseSqlite(connectionString));
+        services.AddScoped<CarService>();
         return services;
     }
 

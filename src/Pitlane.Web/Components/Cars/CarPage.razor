@@ -1,0 +1,38 @@
+@inject CarService Cars
+
+@* Loads a car for one of its tab pages and renders the header; the tab's content goes in ChildContent. *@
+@if (_loaded && _car is null)
+{
+    <PageTitle>Car not found · Pitlane</PageTitle>
+    <CarMissing />
+}
+else if (_car is not null)
+{
+    <PageTitle>@_car.Name · Pitlane</PageTitle>
+    <CarHeader Car="_car" />
+    <div class="car-tab">
+        @ChildContent(_car)
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public int CarId { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment<Car> ChildContent { get; set; } = null!;
+
+    private Car? _car;
+    private bool _loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        _loaded = true;
+    }
+
+    /// <summary>Re-reads the car after it changed, e.g. after archiving.</summary>
+    public async Task ReloadAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        StateHasChanged();
+    }
+}

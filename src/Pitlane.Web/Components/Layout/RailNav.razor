@@ -1,8 +1,38 @@
+@implements IDisposable
+@inject CarService Cars
+
 @* Navigation links shared by the desktop side rail and the phone top-bar menu. *@
 <nav class="rail-nav" aria-label="Main">
-    @* Car links (one per non-archived car with its plate) are added with the cars feature (#5). *@
+    @foreach (var car in _cars)
+    {
+        <NavLink class="rail-link" href="@($"cars/{car.Id}")" Match="NavLinkMatch.Prefix">
+            <span>@car.Name</span>
+            @if (!string.IsNullOrWhiteSpace(car.LicensePlate))
+            {
+                <small>@car.LicensePlate</small>
+            }
+        </NavLink>
+    }
     <NavLink class="rail-link" href="cars/new">Add car</NavLink>
     <div class="rail-sep" role="separator"></div>
     <NavLink class="rail-link" href="" Match="NavLinkMatch.All">All cars</NavLink>
     <NavLink class="rail-link" href="export">Export CSV</NavLink>
 </nav>
+
+@code {
+    private IReadOnlyList<Car> _cars = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Cars.Changed += OnCarsChanged;
+        _cars = await Cars.ListAsync(includeArchived: false);
+    }
+
+    private void OnCarsChanged() => _ = InvokeAsync(async () =>
+    {
+        _cars = await Cars.ListAsync(includeArchived: false);
+        StateHasChanged();
+    });
+
+    public void Dispose() => Cars.Changed -= OnCarsChanged;
+}

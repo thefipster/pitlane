@@ -1,0 +1,51 @@
+@page "/cars/{Id:int}/details"
+@inject CarService Cars
+@inject PitlaneFormatter Format
+
+<CarPage @ref="_page" CarId="Id">
+    <dl class="car-details">
+        <dt>Name</dt><dd>@context.Name</dd>
+        <dt>Make</dt><dd>@Show(context.Make)</dd>
+        <dt>Model</dt><dd>@Show(context.Model)</dd>
+        <dt>Year</dt><dd>@Show(context.Year?.ToString(System.Globalization.CultureInfo.InvariantCulture))</dd>
+        <dt>License plate</dt><dd>@Show(context.LicensePlate)</dd>
+        <dt>VIN</dt><dd>@Show(context.Vin)</dd>
+        <dt>Fuel type</dt><dd>@Show(context.FuelType?.ToString())</dd>
+        <dt>Sale date</dt><dd>@Show(context.SaleDate is { } date ? Format.Date(date) : null)</dd>
+        <dt>Sale price</dt><dd>@Show(context.SalePrice is { } price ? Format.Money(price) : null)</dd>
+        <dt>Notes</dt><dd class="car-details-notes">@Show(context.Notes)</dd>
+        <dt>Status</dt><dd>@(context.IsArchived ? "Archived: hidden from the car list and the side rail" : "Active")</dd>
+    </dl>
+
+    <div class="car-details-actions">
+        <a class="btn" href="@($"cars/{context.Id}/edit")">Edit car</a>
+        @if (context.IsArchived)
+        {
+            <button type="button" class="btn secondary" @onclick="UnarchiveAsync">Un-archive</button>
+        }
+        else
+        {
+            <button type="button" class="btn secondary" @onclick="ArchiveAsync">Archive</button>
+        }
+    </div>
+</CarPage>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private CarPage? _page;
+
+    private static string Show(string? value) => string.IsNullOrWhiteSpace(value) ? "–" : value;
+
+    private async Task ArchiveAsync()
+    {
+        await Cars.ArchiveAsync(Id);
+        await _page!.ReloadAsync();
+    }
+
+    private async Task UnarchiveAsync()
+    {
+        await Cars.UnarchiveAsync(Id);
+        await _page!.ReloadAsync();
+    }
+}
