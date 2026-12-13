@@ -21,4 +21,7 @@ public sealed record TimelineRow(Entry Entry)
 {
     /// <summary>Negative amounts are credits: shown in green, they reduce totals.</summary>
     public bool IsCredit => Entry.Amount < 0;
+
+    /// <summary>How many files are attached; shown next to the title.</summary>
+    public int AttachmentCount { get; init; }
 }
