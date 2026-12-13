@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pitlane.Application.Cars;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application.Entries;
@@ -12,12 +13,14 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
         var entries = await db.Set<Entry>().AsNoTracking()
             .Where(e => e.CarId == carId)
             .ToListAsync(cancellationToken);
+        var fuelType = await db.Set<Car>().Where(c => c.Id == carId).Select(c => c.FuelType).FirstOrDefaultAsync(cancellationToken);
+        var quantityUnit = fuelType.QuantityUnit();
 
         // Sorting and summing happen in memory: SQLite stores decimals as text and can't order or sum them.
         var rows = entries
             .OrderByDescending(e => e.Date)
             .ThenByDescending(e => e.Id)
-            .Select(e => new TimelineRow(e))
+            .Select(e => new TimelineRow(e) { QuantityUnit = quantityUnit })
             .ToList();
 
         return Build(rows);

@@ -90,11 +90,17 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("IsFullTank")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("Odometer")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()

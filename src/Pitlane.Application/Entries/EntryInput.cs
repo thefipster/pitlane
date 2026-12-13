@@ -26,6 +26,13 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>Litres or kWh. Only kept for Fuel / Charging entries.</summary>
+    [Range(0d, double.MaxValue, ErrorMessage = "The quantity can't be negative.")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>Whether the tank was filled up; on by default. Only kept for Fuel / Charging entries.</summary>
+    public bool IsFullTank { get; set; } = true;
+
     /// <summary>Pre-fills the form with a stored entry.</summary>
     public static EntryInput From(Entry entry) => new()
     {
@@ -35,5 +42,7 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        Quantity = entry.Quantity,
+        IsFullTank = entry.IsFullTank ?? true,
     };
 }

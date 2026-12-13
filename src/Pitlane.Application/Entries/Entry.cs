@@ -25,4 +25,10 @@ public class Entry
     public int? Odometer { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>Litres or kWh (see <see cref="QuantityUnit"/>). Fuel / Charging only; <c>null</c> for other categories.</summary>
+    public decimal? Quantity { get; set; }
+
+    /// <summary>Whether the tank (or battery) was filled up. Fuel / Charging only; <c>null</c> for other categories.</summary>
+    public bool? IsFullTank { get; set; }
 }

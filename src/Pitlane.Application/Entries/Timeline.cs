@@ -21,4 +21,7 @@ public sealed record TimelineRow(Entry Entry)
 {
     /// <summary>Negative amounts are credits: shown in green, they reduce totals.</summary>
     public bool IsCredit => Entry.Amount < 0;
+
+    /// <summary>The car's unit for <see cref="Entries.Entry.Quantity"/>: litres or kWh.</summary>
+    public QuantityUnit QuantityUnit { get; init; }
 }

@@ -85,5 +85,9 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
         entry.Amount = input.Amount!.Value;
         entry.Odometer = input.Odometer;
         entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+
+        var isFuel = entry.Category == EntryCategory.FuelCharging;
+        entry.Quantity = isFuel ? input.Quantity : null;
+        entry.IsFullTank = isFuel ? input.IsFullTank : null;
     }
 }
