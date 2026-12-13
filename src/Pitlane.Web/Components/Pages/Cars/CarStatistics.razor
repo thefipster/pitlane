@@ -45,7 +45,7 @@
                 <div class="kpi">
                     @if (s.AverageConsumption.Value is { } consumption)
                     {
-                        <b>@Format.Number(consumption.Per100Km, 1)<small> @s.Unit.Symbol()/100 km</small></b>
+                        <b>@Format.Number(consumption.Per100Km, 1)<small>@($" {s.Unit.Symbol()}/100 km")</small></b>
                         <span>Average between full fills, over @Format.Km(consumption.Distance)</span>
                     }
                     else
@@ -58,7 +58,7 @@
                 <div class="kpi">
                     @if (s.LastFuelPrice.Value is { } price)
                     {
-                        <b>@Format.Money(price.PerUnit)<small> /@s.Unit.Symbol()</small></b>
+                        <b>@Format.Money(price.PerUnit)<small>@($" /{s.Unit.Symbol()}")</small></b>
                         <span>Price per @s.Unit.PerName() at the last fill on @Format.Date(price.Date)</span>
                     }
                     else
