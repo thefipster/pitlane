@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using Pitlane.Application.Attachments;
 using Pitlane.Application.Cars;
 using Pitlane.Application.Persistence;
 
@@ -8,7 +9,7 @@ namespace Pitlane.Application.Entries;
 /// <summary>
 /// Adds, edits and deletes entries. Each call uses its own short-lived <see cref="PitlaneDbContext"/>.
 /// </summary>
-public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
+public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, AttachmentStore attachmentFiles)
 {
     /// <summary>Raised with the car id after an entry of that car is added, edited or deleted, so pages can refresh.</summary>
     public event Action<int>? Changed;
@@ -53,14 +54,21 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
         Changed?.Invoke(entry.CarId);
     }
 
-    /// <summary>Deletes an entry. Its follow-ups are kept and unlinked (SPEC §2.3).</summary>
+    /// <summary>Deletes an entry and its attachment files. Its follow-ups are kept and unlinked (SPEC §2.3).</summary>
     /// <exception cref="EntryNotFoundException">There is no entry with this id.</exception>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var entry = await FindAsync(db, id, cancellationToken);
+        var files = await db.Set<Attachment>().Where(a => a.EntryId == id).Select(a => a.StoragePath).ToListAsync(cancellationToken);
         db.Set<Entry>().Remove(entry);
         await db.SaveChangesAsync(cancellationToken);
+
+        // Files go only once the rows are gone (cascade), so a failed delete never leaves rows without files.
+        foreach (var file in files)
+        {
+            attachmentFiles.Delete(file);
+        }
 
         Changed?.Invoke(entry.CarId);
     }

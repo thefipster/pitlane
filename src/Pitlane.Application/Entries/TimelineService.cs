@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pitlane.Application.Attachments;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application.Entries;
@@ -20,12 +21,17 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
         }
 
         var entries = await query.ToListAsync(cancellationToken);
+        var attachmentCounts = await db.Set<Attachment>()
+            .Where(a => a.Entry!.CarId == carId)
+            .GroupBy(a => a.EntryId)
+            .Select(g => new { EntryId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.EntryId, g => g.Count, cancellationToken);
 
         // Sorting and summing happen in memory: SQLite stores decimals as text and can't order or sum them.
         var rows = entries
             .OrderByDescending(e => e.Date)
             .ThenByDescending(e => e.Id)
-            .Select(e => new TimelineRow(e))
+            .Select(e => new TimelineRow(e) { AttachmentCount = attachmentCounts.GetValueOrDefault(e.Id) })
             .ToList();
 
         return Build(WithThreads(rows, entries));
