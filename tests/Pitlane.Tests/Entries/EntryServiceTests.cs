@@ -150,7 +150,7 @@ public sealed class EntryServiceTests : IAsyncLifetime
     [Fact]
     public async Task Titles_longer_than_200_characters_are_rejected()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => _entries.AddAsync(_golf, Input(title: new string('x', 201))));
+        await Assert.ThrowsAsync<ValidationException>(() => _entries.AddAsync(_golf, Input(title: new string('x', EntryInput.TitleMaxLength + 1))));
     }
 
     [Fact]

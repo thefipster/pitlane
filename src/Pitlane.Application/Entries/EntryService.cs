@@ -128,10 +128,10 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
     {
         entry.Date = input.Date!.Value;
         entry.Category = input.Category!.Value;
-        entry.Title = string.IsNullOrWhiteSpace(input.Title) ? null : input.Title.Trim();
+        entry.Title = input.Title.TrimToNull();
         entry.Amount = input.Amount!.Value;
         entry.Odometer = input.Odometer;
-        entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        entry.Notes = input.Notes.TrimToNull();
         entry.FollowsEntryId = input.FollowsEntryId;
         entry.NextDueDate = entry.Category == EntryCategory.Inspection ? input.NextDueDate : null;
 

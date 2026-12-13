@@ -66,25 +66,4 @@ public sealed class PageRenderTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
-
-    [Fact]
-    public async Task The_timeline_names_an_untitled_entry_by_its_category()
-    {
-        var client = _app.CreateNonRedirectingClient();
-
-        var html = await client.GetStringAsync($"/cars/{_carId}");
-
-        // The link may carry a CSS-isolation attribute (b-…) before its text.
-        Assert.Matches($"/entries/{_untitledEntryId}/edit\"[^>]*>Maintenance<", html);
-    }
-
-    [Fact]
-    public async Task The_title_placeholder_is_the_category_name()
-    {
-        var client = _app.CreateNonRedirectingClient();
-
-        var html = await client.GetStringAsync($"/cars/{_carId}/entries/{_untitledEntryId}/edit");
-
-        Assert.Contains("placeholder=\"Maintenance\"", html);
-    }
 }

@@ -121,16 +121,14 @@ public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory, At
     private static void Apply(CarInput input, Car car)
     {
         car.Name = input.Name!.Trim();
-        car.Make = Clean(input.Make);
-        car.Model = Clean(input.Model);
+        car.Make = input.Make.TrimToNull();
+        car.Model = input.Model.TrimToNull();
         car.Year = input.Year;
-        car.LicensePlate = Clean(input.LicensePlate);
-        car.Vin = Clean(input.Vin);
+        car.LicensePlate = input.LicensePlate.TrimToNull();
+        car.Vin = input.Vin.TrimToNull();
         car.FuelType = input.FuelType;
-        car.Notes = Clean(input.Notes);
+        car.Notes = input.Notes.TrimToNull();
         car.SaleDate = input.SaleDate;
         car.SalePrice = input.SalePrice;
     }
-
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

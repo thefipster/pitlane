@@ -36,10 +36,11 @@ public sealed class FollowUpTests : IAsyncLifetime
         await _database.DisposeAsync();
     }
 
-    private static EntryInput Input(string? title, decimal amount, int? follows = null, int day = 12) => new()
+    private static EntryInput Input(
+        string? title, decimal amount, int? follows = null, int day = 12, EntryCategory category = EntryCategory.Repair) => new()
     {
         Date = new DateOnly(2026, 9, day),
-        Category = EntryCategory.Repair,
+        Category = category,
         Title = title,
         Amount = amount,
         FollowsEntryId = follows,
@@ -184,9 +185,7 @@ public sealed class FollowUpTests : IAsyncLifetime
     [Fact]
     public async Task A_follow_up_of_an_untitled_entry_names_its_category()
     {
-        var inspectionInput = Input(title: null, 138.50m, day: 12);
-        inspectionInput.Category = EntryCategory.Inspection;
-        var inspection = await _entries.AddAsync(_golf, inspectionInput);
+        var inspection = await _entries.AddAsync(_golf, Input(title: null, 138.50m, day: 12, category: EntryCategory.Inspection));
         var repair = await _entries.AddAsync(_golf, Input("Front brake discs", 412.80m, follows: inspection, day: 19));
 
         var rows = (await _timeline.GetAsync(_golf)).Entries.ToDictionary(r => r.Entry.Id);
