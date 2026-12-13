@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CarService>();
         services.AddScoped<EntryService>();
         services.AddScoped<TimelineService>();
+        services.AddScoped<CarTotalsService>();
         return services;
     }
 
