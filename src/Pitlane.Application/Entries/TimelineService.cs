@@ -7,12 +7,20 @@ namespace Pitlane.Application.Entries;
 /// <summary>Reads a car's entries as a <see cref="Timeline"/>: reverse-chronological, grouped by year and month, with totals.</summary>
 public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactory)
 {
-    public async Task<Timeline> GetAsync(int carId, CancellationToken cancellationToken = default)
+    public Task<Timeline> GetAsync(int carId, CancellationToken cancellationToken = default) =>
+        GetAsync(carId, category: null, cancellationToken);
+
+    /// <summary>The timeline narrowed to one <paramref name="category"/>; <c>null</c> shows all categories. Totals cover the shown entries only.</summary>
+    public async Task<Timeline> GetAsync(int carId, EntryCategory? category, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var entries = await db.Set<Entry>().AsNoTracking()
-            .Where(e => e.CarId == carId)
-            .ToListAsync(cancellationToken);
+        var query = db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId);
+        if (category is { } only)
+        {
+            query = query.Where(e => e.Category == only);
+        }
+
+        var entries = await query.ToListAsync(cancellationToken);
         var attachmentCounts = await db.Set<Attachment>()
             .Where(a => a.Entry!.CarId == carId)
             .GroupBy(a => a.EntryId)

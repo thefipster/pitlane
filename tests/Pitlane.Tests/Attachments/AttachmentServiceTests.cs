@@ -195,4 +195,40 @@ public sealed class AttachmentServiceTests : IAsyncLifetime
         Assert.Equal(2, timeline.Entries.Single(r => r.Entry.Id == _tank).AttachmentCount);
         Assert.Equal(0, timeline.Entries.Single(r => r.Entry.Id == bare).AttachmentCount);
     }
+
+    [Fact]
+    public async Task Deleting_a_car_deletes_all_its_entries_files_but_not_other_cars_files()
+    {
+        var polo = await _cars.CreateAsync(new CarInput { Name = "Polo" });
+        var golfFiles = new[] { await UploadAsync(_tank, "a.pdf"), await UploadAsync(await AddEntryAsync(_golf), "b.jpg") };
+        var poloFile = await UploadAsync(await AddEntryAsync(polo), "c.pdf");
+
+        await _cars.DeleteAsync(_golf, "Golf");
+
+        Assert.All(golfFiles, f => Assert.False(File.Exists(FullPath(f))));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(FullPath(golfFiles[0]))));
+        Assert.True(File.Exists(FullPath(poloFile)));
+    }
+
+    [Fact]
+    public async Task A_car_delete_that_is_not_confirmed_keeps_the_files()
+    {
+        var file = await UploadAsync(_tank, "a.pdf");
+
+        await Assert.ThrowsAsync<ValidationException>(() => _cars.DeleteAsync(_golf, "Polo"));
+
+        Assert.True(File.Exists(FullPath(file)));
+    }
+
+    [Fact]
+    public async Task A_duplicated_entry_starts_without_attachments()
+    {
+        await UploadAsync(_tank, "a.pdf");
+        var original = (await _entries.GetAsync(_tank))!;
+
+        var copy = await _entries.AddAsync(_golf, EntryInput.DuplicateOf(original, new DateOnly(2026, 12, 13)));
+
+        Assert.Empty(await _attachments.ListAsync(copy));
+        Assert.Single(await _attachments.ListAsync(_tank));
+    }
 }

@@ -2,6 +2,7 @@
 @inject CarService Cars
 @inject CarTotalsService TotalsQuery
 @inject EntryService Entries
+@inject InspectionDueService InspectionDue
 
 @* Loads a car for one of its tab pages and renders the header; the tab's content goes in ChildContent. *@
 @if (_loaded && _car is null)
@@ -12,7 +13,7 @@
 else if (_car is not null)
 {
     <PageTitle>@_car.Name · Pitlane</PageTitle>
-    <CarHeader Car="_car" Totals="_totals" />
+    <CarHeader Car="_car" Totals="_totals" InspectionDue="_inspectionDue" />
     <div class="car-tab">
         @ChildContent(_car)
     </div>
@@ -25,6 +26,7 @@ else if (_car is not null)
 
     private Car? _car;
     private CarTotals? _totals;
+    private DateOnly? _inspectionDue;
     private bool _loaded;
 
     protected override void OnInitialized()
@@ -49,6 +51,7 @@ else if (_car is not null)
     {
         _car = await Cars.GetAsync(CarId);
         _totals = _car is null ? null : await TotalsQuery.GetAsync(CarId, DateTime.Today.Year);
+        _inspectionDue = _car is null ? null : await InspectionDue.GetAsync(CarId);
     }
 
     private void OnEntriesChanged(int carId)

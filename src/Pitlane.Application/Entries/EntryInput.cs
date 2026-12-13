@@ -26,6 +26,9 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>When the next inspection is due. Only kept for <see cref="EntryCategory.Inspection"/> entries.</summary>
+    public DateOnly? NextDueDate { get; set; }
+
     /// <summary>Pre-fills the form with a stored entry.</summary>
     public static EntryInput From(Entry entry) => new()
     {
@@ -35,5 +38,18 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        NextDueDate = entry.NextDueDate,
     };
+
+    /// <summary>
+    /// Pre-fills a new entry from <paramref name="entry"/> (SPEC "Duplicate entry"): every field is copied
+    /// except the date, which becomes <paramref name="today"/>. The follow-up link and attachments are not
+    /// copied; clear them here when they become entry fields.
+    /// </summary>
+    public static EntryInput DuplicateOf(Entry entry, DateOnly today)
+    {
+        var input = From(entry);
+        input.Date = today;
+        return input;
+    }
 }

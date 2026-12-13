@@ -1,16 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using Pitlane.Application.Attachments;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application.Cars;
 
 /// <summary>
-/// Creates, edits, lists and archives cars. Each call uses its own short-lived <see cref="PitlaneDbContext"/>,
+/// Creates, edits, lists, archives and deletes cars. Each call uses its own short-lived <see cref="PitlaneDbContext"/>,
 /// so a long-lived instance (one per Blazor circuit) never serves stale data.
 /// </summary>
-public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory)
+public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory, AttachmentStore attachmentFiles)
 {
-    /// <summary>Raised after any car is created, edited, archived or un-archived, so the side rail and lists can refresh.</summary>
+    /// <summary>Raised after any car is created, edited, archived, un-archived or deleted, so the side rail and lists can refresh.</summary>
     public event Action? Changed;
 
     /// <summary>Creates a car and returns its id.</summary>
@@ -60,6 +61,34 @@ public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory)
         var car = await FindAsync(db, id, cancellationToken);
         car.IsArchived = archived;
         await db.SaveChangesAsync(cancellationToken);
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>True when <paramref name="typedName"/> is exactly the car's name, which is what confirms a deletion.</summary>
+    public static bool ConfirmsDeletion(Car car, string? typedName) =>
+        string.Equals(car.Name, typedName, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Permanently deletes the car and all its entries. The caller must pass the car's exact name as confirmation.
+    /// </summary>
+    /// <exception cref="ValidationException"><paramref name="confirmationName"/> is not exactly the car's name.</exception>
+    /// <exception cref="CarNotFoundException">There is no car with this id.</exception>
+    public async Task DeleteAsync(int id, string? confirmationName, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var car = await FindAsync(db, id, cancellationToken);
+        if (!ConfirmsDeletion(car, confirmationName))
+        {
+            throw new ValidationException("Type the car's name exactly to confirm the deletion.");
+        }
+
+        // Entries and their attachment rows go with the car through the foreign keys' ON DELETE CASCADE.
+        db.Set<Car>().Remove(car);
+        await db.SaveChangesAsync(cancellationToken);
+
+        // The files go once the rows are gone, so a failed delete never leaves rows without files.
+        attachmentFiles.DeleteCarFiles(id);
 
         Changed?.Invoke();
     }

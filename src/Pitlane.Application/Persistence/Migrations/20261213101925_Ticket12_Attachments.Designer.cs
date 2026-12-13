@@ -11,7 +11,7 @@ using Pitlane.Application.Persistence;
 namespace Pitlane.Application.Persistence.Migrations
 {
     [DbContext(typeof(PitlaneDbContext))]
-    [Migration("20261213101536_Ticket12_Attachments")]
+    [Migration("20261213101925_Ticket12_Attachments")]
     partial class Ticket12_Attachments
     {
         /// <inheritdoc />
@@ -128,6 +128,9 @@ namespace Pitlane.Application.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("NextDueDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")

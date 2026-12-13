@@ -1,0 +1,42 @@
+@inject CarService Cars
+
+@* Confirms a car deletion by asking for the car's exact name, then deletes it. Closes with Ok after the deletion. *@
+<MudDialog>
+    <TitleContent>Delete @Car.Name?</TitleContent>
+    <DialogContent>
+        <p class="delete-car-warning">
+            This permanently deletes <b>@Car.Name</b> and all its entries. It can't be undone.
+        </p>
+        <MudTextField T="string" @bind-Value="_typedName" Immediate="true" AutoFocus="true"
+                      Label="@($"Type {Car.Name} to confirm")" autocomplete="off" />
+    </DialogContent>
+    <DialogActions>
+        <button type="button" class="btn secondary" @onclick="Cancel">Keep it</button>
+        <button type="button" class="btn danger" disabled="@(!Confirmed || _deleting)" @onclick="DeleteAsync">Delete car</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter, EditorRequired] public Car Car { get; set; } = null!;
+
+    private string? _typedName;
+    private bool _deleting;
+
+    private bool Confirmed => CarService.ConfirmsDeletion(Car, _typedName);
+
+    private void Cancel() => Dialog.Cancel();
+
+    private async Task DeleteAsync()
+    {
+        if (!Confirmed)
+        {
+            return;
+        }
+
+        _deleting = true;
+        await Cars.DeleteAsync(Car.Id, _typedName);
+        Dialog.Close(DialogResult.Ok(true));
+    }
+}
