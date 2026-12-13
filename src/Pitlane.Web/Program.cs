@@ -7,6 +7,7 @@ using Pitlane.Application.Formatting;
 using Pitlane.Web.Attachments;
 using Pitlane.Web.Auth;
 using Pitlane.Web.Components;
+using Pitlane.Web.Export;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +68,8 @@ app.UseAntiforgery();
 app.MapStaticAssets().AllowAnonymous();
 // Attachment files: an authenticated endpoint (fallback policy), never static files.
 app.MapPitlaneAttachments();
+// CSV export download: same fallback policy.
+app.MapPitlaneCsvExport();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
