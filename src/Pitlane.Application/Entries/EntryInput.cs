@@ -1,0 +1,39 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Pitlane.Application.Entries;
+
+/// <summary>The editable fields of an entry, as filled in by the entry form.</summary>
+public sealed class EntryInput
+{
+    public const int TitleMaxLength = 200;
+
+    [Required(ErrorMessage = "Pick a date.")]
+    public DateOnly? Date { get; set; }
+
+    [Required(ErrorMessage = "Pick a category.")]
+    public EntryCategory? Category { get; set; }
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "Give the entry a title.")]
+    [StringLength(TitleMaxLength)]
+    public string? Title { get; set; }
+
+    /// <summary>Required; <c>0</c> and negative amounts (refunds, payouts) are allowed.</summary>
+    [Required(ErrorMessage = "Enter an amount. Use 0 for free work and a negative amount for a refund.")]
+    public decimal? Amount { get; set; }
+
+    [Range(0, int.MaxValue, ErrorMessage = "The odometer can't be negative.")]
+    public int? Odometer { get; set; }
+
+    public string? Notes { get; set; }
+
+    /// <summary>Pre-fills the form with a stored entry.</summary>
+    public static EntryInput From(Entry entry) => new()
+    {
+        Date = entry.Date,
+        Category = entry.Category,
+        Title = entry.Title,
+        Amount = entry.Amount,
+        Odometer = entry.Odometer,
+        Notes = entry.Notes,
+    };
+}

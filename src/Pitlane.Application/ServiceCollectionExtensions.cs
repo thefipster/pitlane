@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pitlane.Application.Cars;
+using Pitlane.Application.Entries;
 using Pitlane.Application.Formatting;
 using Pitlane.Application.Persistence;
 
@@ -14,6 +15,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContextFactory<PitlaneDbContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<CarService>();
+        services.AddScoped<EntryService>();
+        services.AddScoped<TimelineService>();
         return services;
     }
 
