@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitlane mockup C: Pit board</title>
+<meta name="claude:search" content="Design mockup for Pitlane, a self-hosted car cost tracker, styled after the slatted pit boards held over a race track wall. Big condensed numerals on dark slats show each car's costs; the timeline has a thread panel for follow-up entries; the statistics and the phone-first new-entry form use the same board look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --asphalt:#17191B; --slat:#272A2E; --slat2:#2F3338; --gap:#101113; --rule:#2B2E32;
+  --chalk:#F2F0EA; --muted:#A3A7AB; --faint:#6C7176; --warn:#F2CD3A;
+  --c-purchase:#D9C48A; --c-fuel:#6EB4E8; --c-insurance:#A99BF0; --c-tax:#EDA27A;
+  --c-repair:#F07070; --c-maintenance:#7DD39A; --c-inspection:#F2CD3A; --c-other:#A3A7AB;
+  --board:'Big Shoulders Display',Impact,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#323436;color:var(--chalk);font:16px/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.canvas{max-width:1360px;margin:0 auto;padding:32px 20px 80px}
+.canvas>header{margin-bottom:28px;color:#D6D6D2}
+.canvas>header h1{font:800 34px/1 var(--board);margin:0 0 8px}
+.canvas>header p{margin:0;max-width:68ch;color:#B3B5B4}
+.shot{margin:40px 0 0}
+.shot>figcaption{color:#B3B5B4;font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.frame{background:var(--asphalt);border-radius:10px;overflow:hidden;container-type:inline-size;box-shadow:0 30px 60px -30px #000}
+.frame.desk{flex:1 1 800px}
+.frame.phone{width:390px;flex:none;border-radius:34px;border:10px solid #0D0E0F;height:844px;overflow-y:auto;scrollbar-width:none}
+@media (max-width:860px){.frame.desk{flex-basis:100%}}
+@media (max-width:440px){.frame.phone{width:100%;border-width:6px}}
+
+/* ---------- shell ---------- */
+.app{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:24px;padding:14px 32px;border-bottom:3px solid var(--gap)}
+.logo{font:900 24px/1 var(--board);letter-spacing:.02em;color:var(--chalk);text-decoration:none;text-transform:uppercase}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{color:var(--muted);text-decoration:none;padding:10px 14px;font-weight:500}
+.top nav a[aria-current]{color:var(--chalk);box-shadow:inset 0 -3px 0 var(--chalk)}
+.main{padding:32px 32px 48px;flex:1}
+.tabbar{display:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--chalk);color:var(--asphalt);border:0;border-radius:6px;padding:12px 20px;font-weight:700;min-height:48px}
+.btn.ghost{background:transparent;color:var(--chalk);box-shadow:inset 0 0 0 2px var(--slat2)}
+h2{font:800 48px/1 var(--board);margin:0;text-transform:uppercase;letter-spacing:.01em}
+.lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
+
+/* the board: stacked slats */
+.board{display:flex;flex-direction:column;gap:4px;background:var(--gap);padding:4px;border-radius:6px}
+.slat{background:linear-gradient(var(--slat2),var(--slat));padding:8px 16px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-radius:2px}
+.slat .big{font:800 54px/1 var(--board);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.slat .mid{font:700 34px/1 var(--board);white-space:nowrap}
+.slat small{color:var(--muted);font-size:14px;white-space:nowrap}
+
+/* ---------- home ---------- */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-top:28px}
+.carb{text-decoration:none;color:inherit;display:block}
+.carb .meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--muted);font-size:14px}
+.carb.arch{opacity:.45}
+.carb.add{display:grid;place-items:center;min-height:200px;border:2px dashed var(--slat2);border-radius:6px;color:var(--muted);font-weight:700}
+.hhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+.sum{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px;padding-top:20px;border-top:3px solid var(--gap)}
+.sum div small{display:block;color:var(--muted);font-size:14px}
+.sum div b{font:800 32px/1.1 var(--board)}
+.arch-t{display:inline-flex;align-items:center;gap:10px;color:var(--muted);min-height:44px;margin-top:8px}
+.arch-t i{width:20px;height:20px;border-radius:4px;background:var(--chalk);display:grid;place-items:center}
+.arch-t i::after{content:"";width:9px;height:5px;border-left:2.5px solid var(--asphalt);border-bottom:2.5px solid var(--asphalt);transform:rotate(-45deg) translate(1px,-1px)}
+
+/* ---------- car head ---------- */
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.ch .facts{color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 16px}
+.ch .facts b{color:var(--chalk);font-weight:500}
+.chb .slat .big{font-size:40px}
+.due{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:15px}
+.due i{width:12px;height:12px;border-radius:50%;background:var(--c-inspection)}
+.due b{color:var(--chalk);font-weight:500}
+.seg{display:flex;gap:4px;background:var(--gap);padding:4px;border-radius:6px;margin:26px 0 0;width:max-content;max-width:100%}
+.seg a{padding:10px 18px;color:var(--muted);text-decoration:none;font-weight:700;border-radius:3px;min-height:44px;display:flex;align-items:center}
+.seg a[aria-current]{background:var(--slat2);color:var(--chalk)}
+
+/* ---------- timeline ---------- */
+.tlwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;margin-top:22px;align-items:start}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--slat);border:0;border-radius:6px;padding:8px 12px;color:var(--muted);font-size:14px;min-height:40px}
+.chips button i{width:4px;height:16px;border-radius:2px;background:var(--c)}
+.chips button[aria-pressed=true]{background:var(--chalk);color:var(--asphalt);font-weight:700}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 8px;padding:0 0 6px;border-bottom:3px solid var(--gap)}
+.mh b{font:800 26px/1 var(--board);text-transform:uppercase}
+.mh span{color:var(--muted);font-size:15px}
+.en{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:0 16px;padding:12px 0;align-items:center;position:relative}
+.en>i{align-self:stretch;border-radius:3px;background:var(--c)}
+.en .t{font-weight:700;font-size:17px}
+.en .m{color:var(--muted);font-size:14px}
+.en .a{font:800 30px/1 var(--board);text-align:right;white-space:nowrap}
+.en .a.cr{color:var(--c-maintenance)}
+.en+.en{border-top:1px solid var(--rule)}
+.en.fu{margin-left:34px}
+.en.fu::before{content:"";position:absolute;left:-26px;top:-1px;width:16px;height:30px;border-left:2px solid var(--faint);border-bottom:2px solid var(--faint);border-bottom-left-radius:8px}
+.en.sel{background:var(--slat);border-radius:6px;padding-left:10px;padding-right:10px;margin-left:-10px;margin-right:-10px}
+.en.fu.sel{margin-left:24px}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:var(--asphalt);background:var(--muted);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.thread{position:sticky;top:20px}
+.thread h3{font:800 22px/1 var(--board);margin:0 0 4px;text-transform:uppercase}
+.thread p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.thread ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.thread li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--rule);font-size:15px}
+.thread li::before{counter-increment:s;content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--slat2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.thread li small{grid-column:2;color:var(--muted);font-size:13px}
+.thread li b{font-weight:700}
+.thread .tot{margin-top:12px}
+.thread .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.thread .acts .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.fab{display:none}
+
+/* ---------- stats ---------- */
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:28px}
+.kb .board .slat:first-child{padding-top:6px}
+.kb .slat .big{font-size:48px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;margin-top:40px}
+.cols h4{font:800 24px/1 var(--board);margin:0 0 4px;text-transform:uppercase}
+.cols p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:200px;align-items:end;background:var(--gap);padding:4px;border-radius:6px}
+.mbars span{background:var(--slat2);border-radius:2px;position:relative;display:flex;justify-content:center}
+.mbars span.hi{background:var(--chalk)}
+.mbars span b{position:absolute;top:-22px;font:700 15px/1 var(--board);color:var(--chalk);white-space:nowrap}
+.mx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:6px 4px 0;font-size:12px;color:var(--faint);text-align:center}
+.ctab{width:100%;border-collapse:collapse;font-size:15px}
+.ctab td{padding:8px 0;border-bottom:1px solid var(--rule)}
+.ctab td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.ctab td:nth-child(2){width:45%;padding:0 14px}
+.ctab i{display:block;height:8px;border-radius:2px;background:var(--c)}
+.ctab .cr{color:var(--c-maintenance)}
+.chart text{font-size:12px;fill:var(--muted);font-family:'Atkinson Hyperlegible Next',sans-serif}
+.explain{margin-top:10px;color:var(--muted);font-size:14px;border-left:3px solid var(--slat2);padding-left:12px}
+
+/* ---------- form ---------- */
+.fw{max-width:560px;margin:0 auto}
+.fw .ctx{color:var(--muted);margin:0 0 2px;font-size:15px}
+.cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:20px -4px 16px;padding:0 4px}
+.cs button{flex:none;border:0;background:var(--slat);border-radius:6px;color:var(--muted);font-size:15px;padding:10px 14px;min-height:48px;display:flex;gap:8px;align-items:center}
+.cs button i{width:4px;height:18px;border-radius:2px;background:var(--c)}
+.cs button[aria-pressed=true]{background:var(--chalk);color:var(--asphalt);font-weight:700}
+.pad{display:flex;flex-direction:column;gap:4px;background:var(--gap);padding:4px;border-radius:6px}
+.pad label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;background:linear-gradient(var(--slat2),var(--slat));border-radius:2px;padding:10px 16px 8px}
+.pad label>span{font-size:14px;color:var(--muted);grid-column:1/-1}
+.pad input{all:unset;font:800 46px/1 var(--board);width:100%;min-width:0}
+.pad em{font:700 24px/1 var(--board);font-style:normal;color:var(--muted)}
+.pad .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+.pad .tank{display:flex;align-items:center;justify-content:space-between;background:var(--slat);border-radius:2px;padding:0 16px;min-height:56px;font-weight:700}
+.pad .tank span{display:flex;gap:4px;background:var(--gap);padding:3px;border-radius:5px}
+.pad .tank span b{padding:6px 12px;border-radius:3px;font-size:14px;color:var(--muted)}
+.pad .tank span b.on{background:var(--chalk);color:var(--asphalt)}
+.small-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.small-f .full{grid-column:1/-1}
+.small-f label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.small-f .in{background:var(--slat);border-radius:6px;min-height:50px;display:flex;align-items:center;padding:0 14px;font-size:17px}
+.small-f .in input{all:unset;flex:1;min-width:0}
+.small-f .in.ph{color:var(--faint)}
+.cam{display:flex;gap:10px;align-items:center}
+.cam .btn{flex:1}
+.fsave{display:flex;gap:10px;margin-top:24px}
+.fsave .btn{flex:1;min-height:56px;font-size:17px}
+.fsave .btn.ghost{flex:0 0 auto}
+
+@container (max-width:980px){.tlwrap{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.thread .slat .big{font-size:40px}}
+/* ---------- phone ---------- */
+@container (max-width:720px){
+  .top{padding:12px 18px}
+  .top nav{display:none}
+  .main{padding:20px 16px 24px}
+  .tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;bottom:0;background:var(--asphalt);border-top:3px solid var(--gap);padding:6px 6px 10px}
+  .tabbar a{text-align:center;color:var(--muted);text-decoration:none;font-size:13px;padding:8px 0;font-weight:700}
+  .tabbar a[aria-current]{color:var(--chalk)}
+  .tabbar a.add{background:var(--chalk);color:var(--asphalt);border-radius:6px;margin:0 6px}
+  h2{font-size:40px}
+  .slat .big{font-size:46px}
+  .wall{grid-template-columns:minmax(0,1fr);gap:18px}
+  .ch{grid-template-columns:minmax(0,1fr)}
+  .chb{display:none}
+  .tlwrap{grid-template-columns:minmax(0,1fr)}
+  .thread{display:none}
+  .en .a{font-size:26px}
+  .en.fu{margin-left:24px}
+  .en.fu::before{left:-18px;width:10px}
+  .kb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .kb .slat{padding:6px 10px 4px;flex-direction:column;align-items:flex-start;gap:0}
+  .kb .slat .big{font-size:34px}
+  .kb .slat .mid{font-size:24px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .mbars{height:150px}
+  .pad input{font-size:36px}
+  .pad .row2 input{font-size:32px}
+  .pad .row2 label{padding:10px 10px 8px 12px}
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header>
+    <h1>C. Pit board</h1>
+    <p>Built around the slatted board a team holds over the pit wall: one line, one number, readable at speed. Big Shoulders Display gives the board numerals; Atkinson Hyperlegible Next keeps body text readable in sunlight at the pump. This direction starts from the phone: a bottom bar with a fixed Add entry button, and a fuel form that is mostly three big numbers.</p>
+  </header>
+  <figure class="shot"><figcaption>Home: each car is a board on the wall</figcaption><div class="row"><div class="frame desk" id="home-d"></div><div class="frame phone" id="home-m"></div></div></figure>
+  <figure class="shot"><figcaption>Car page: timeline with the thread panel open on the brake repair</figcaption><div class="row"><div class="frame desk" id="tl-d"></div><div class="frame phone" id="tl-m"></div></div></figure>
+  <figure class="shot"><figcaption>Statistics</figcaption><div class="row"><div class="frame desk" id="st-d"></div><div class="frame phone" id="st-m"></div></div></figure>
+  <figure class="shot"><figcaption>New entry, the quick fuel log at the pump</figcaption><div class="row"><div class="frame desk" id="in-d"></div><div class="frame phone" id="in-m"></div></div></figure>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const P = window.PL;
+const cv = k => `var(--c-${k})`;
+const shell = (body, nav, car) => `<div class="app"><header class="top"><a class="logo" href="#">Pitlane</a>
+  <nav><a href="#" ${nav === 'cars' ? 'aria-current="page"' : ''}>Cars</a>${car ? `<a href="#" aria-current="page">${car}</a>` : ''}<a href="#">Export CSV</a></nav></header>
+  <main class="main">${body}</main>
+  <nav class="tabbar"><a href="#" ${nav === 'cars' ? 'aria-current="page"' : ''}>Cars</a><a href="#" class="add">Add entry</a><a href="#" ${nav === 'stats' ? 'aria-current="page"' : ''}>Statistics</a></nav></div>`;
+
+/* ---- home ---- */
+function home() {
+  const b = c => `<a class="carb${c.archived ? ' arch' : ''}" href="#"><div class="board">
+      <div class="slat"><span class="big">${c.name}</span><small>${c.plate}</small></div>
+      <div class="slat"><span class="big">${c.thisYear ? P.eur0(c.thisYear) : '–'}</span><small>2026</small></div>
+      <div class="slat"><span class="mid">${P.eur0(c.total)}</span><small>total</small></div></div>
+    <div class="meta"><span>${c.make} ${c.model}, ${c.year}</span><span>${c.archived ? 'Sold ' + P.date(c.sold) : P.num(c.odo) + ' km'}</span></div></a>`;
+  return shell(`<div class="hhead"><div><h2>Cars</h2><span class="arch-t" role="checkbox" aria-checked="true" tabindex="0"><i></i>Show archived</span></div><button class="btn">Add car</button></div>
+    <div class="wall">${P.cars.map(b).join('')}</div>
+    <div class="sum"><div><small>All cars, 2026</small><b>${P.eur(4227.15)}</b></div><div><small>All cars, all time</small><b>${P.eur(53069.12)}</b></div><div><small>Entries</small><b>451</b></div></div>`, 'cars');
+}
+
+/* ---- car head ---- */
+function head(tab) {
+  const c = P.cars[0];
+  return `<div class="ch"><div><h2>${c.name}</h2><div class="facts"><span><b>${c.plate}</b></span><span>${c.make} ${c.model}</span><span>${c.year}</span><span>${P.num(c.odo)} km</span></div>
+      <div class="due"><i></i>Next inspection <b>September 2028</b></div></div>
+    <div class="board chb"><div class="slat"><span class="big">${P.eur0(c.thisYear)}</span><small>2026</small></div></div></div>
+    <nav class="seg"><a href="#" ${tab === 'tl' ? 'aria-current="page"' : ''}>Timeline</a><a href="#" ${tab === 'st' ? 'aria-current="page"' : ''}>Statistics</a><a href="#">Details</a></nav>`;
+}
+
+/* ---- timeline ---- */
+function timeline() {
+  const sel = new Set([296, 298, 301]);
+  const chips = `<div class="chips"><button aria-pressed="true">All</button>${Object.keys(P.cats).map(k => `<button aria-pressed="false" style="--c:${cv(k)}"><i></i>${P.cats[k].name}</button>`).join('')}</div>`;
+  const en = e => {
+    const f = e.follows && P.find(e.follows);
+    const m = [P.date(e.date), e.odo ? P.num(e.odo) + ' km' : '', e.qty ? `${P.num(e.qty, 2)} L${e.full ? '' : ' partial'}` : '', e.att ? `${e.att} file${e.att > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ');
+    return `<div class="en${f ? ' fu' : ''}${sel.has(e.id) ? ' sel' : ''}" style="--c:${cv(e.cat)}"><i></i>
+      <div><div class="t">${e.title}${e.id === 296 ? '<span class="pill">Thread</span>' : ''}</div><div class="m">${f ? 'Follow-up of ' + f.title + '. ' : ''}${m}</div></div>
+      <div class="a${e.amount < 0 ? ' cr' : ''}">${P.eur(e.amount)}</div></div>`;
+  };
+  const list = P.groups().map(g => `<div class="mh"><b>${P.monthName(g.key + '-01')} 2026</b><span>${P.eur(g.items.reduce((s, e) => s + e.amount, 0))}</span></div>${g.items.map(en).join('')}`).join('');
+  const th = [296, 298, 301].map(P.find);
+  const thread = `<aside class="thread"><div class="board"><div class="slat"><span class="big">${P.eur(579.20)}</span></div></div>
+    <h3 style="margin-top:16px">Brake thread</h3><p>Three linked entries, 12.09. to 26.09.2026.</p>
+    <ol>${th.map(e => `<li><span>${e.title}</span><b>${P.eur(e.amount)}</b><small>${P.date(e.date)}, ${P.cats[e.cat].name}</small></li>`).join('')}</ol>
+    <div class="acts"><button class="btn">Add follow-up</button><button class="btn ghost">Close</button></div></aside>`;
+  return shell(`${head('tl')}<div class="tlwrap"><div>${chips}${list}</div>${thread}</div>`, '', 'Golf');
+}
+
+/* ---- stats ---- */
+function stats() {
+  const s = P.stats;
+  const kb = [[P.eur0(s.total), 'Total cost'], [P.eur0(s.runningPerMonth), 'Per month, running'], [P.num(s.perKm, 2) + ' €', 'Per km'], [P.num(s.consumption, 1) + ' L', 'Per 100 km']]
+    .map(([v, l]) => `<div class="board"><div class="slat"><span class="big">${v}</span><small>${l}</small></div></div>`).join('');
+  const mx = 800;
+  const bars = P.byMonth2026.map((v, i) => `<span class="${i === 8 ? 'hi' : ''}" style="height:${Math.max(2, v / mx * 100)}%" title="${P.monthShort(i)}: ${P.eur(v)}">${i === 8 ? `<b>${P.eur0(v)}</b>` : ''}</span>`).join('');
+  const cmx = Math.max(...P.byCategory.map(x => Math.abs(x[1])));
+  const ctab = P.byCategory.map(([k, v]) => `<tr style="--c:${cv(k)}"><td>${P.cats[k].name}</td><td><i style="width:${Math.max(1, Math.abs(v) / cmx * 100)}%"></i></td><td class="${v < 0 ? 'cr' : ''}">${P.eur(v)}</td></tr>`).join('');
+  return shell(`${head('st')}<div class="kb">${kb}</div>
+    <p class="explain">Net cost equals total cost until a sale price is set. Running cost leaves out the ${P.eur0(12900)} purchase and spreads the rest over ${s.months} months.</p>
+    <div class="cols">
+      <section><h4>2026 by month</h4><p>September holds the failed inspection, brake repair and re-inspection.</p><div class="mbars" style="margin-top:30px">${bars}</div>
+        <div class="mx">${P.byMonth2026.map((v, i) => `<span>${P.monthShort(i)[0]}</span>`).join('')}</div>
+        <h4 style="margin-top:34px">Fuel price per litre</h4><p>${P.num(s.fuelNow, 2)} € at the last fill. Range since 2024: ${P.num(s.fuelMin, 2)} to ${P.num(s.fuelMax, 2)} €.</p>
+        <svg class="chart" data-k="price" width="100%" height="170"></svg></section>
+      <section><h4>By category</h4><p>All time, purchase included.</p><table class="ctab"><tbody>${ctab}</tbody></table>
+        <h4 style="margin-top:34px">Per year</h4><table class="ctab"><tbody>${P.byYear.map(([y, v]) => `<tr><td>${y}</td><td><i style="width:${v / 14502 * 100}%;background:${y === 2026 ? 'var(--chalk)' : 'var(--slat2)'}"></i></td><td>${P.eur(v)}</td></tr>`).join('')}</tbody></table></section>
+    </div>`, 'stats', 'Golf');
+}
+
+/* ---- form ---- */
+function form() {
+  return shell(`<div class="fw"><p class="ctx">Golf, last fill 08.12.2026</p><h2>Log fuel</h2>
+    <div class="cs" role="group" aria-label="Category">${Object.keys(P.cats).map(k => `<button aria-pressed="${k === 'fuel'}" style="--c:${cv(k)}"><i></i>${P.cats[k].name}</button>`).join('')}</div>
+    <div class="pad">
+      <label><span>Amount paid</span><input value="72,40" aria-label="Amount"><em>€</em></label>
+      <div class="row2"><label><span>Litres</span><input value="40,12" aria-label="Litres"><em>L</em></label>
+        <label><span>Odometer</span><input value="87.903" aria-label="Odometer"><em>km</em></label></div>
+      <div class="tank">Tank filled up<span><b class="on">Full</b><b>Partial</b></span></div>
+    </div>
+    <p class="explain">1,80 € per litre. 491 km since the last full tank, so roughly 8,2 L/100 km.</p>
+    <div class="small-f">
+      <div><label>Date</label><div class="in"><input value="13.12.2026" aria-label="Date"></div></div>
+      <div><label>Title</label><div class="in"><input value="Full tank" aria-label="Title"></div></div>
+      <div class="full"><label>Follows</label><div class="in ph">Not a follow-up</div></div>
+      <div class="full"><label>Receipt</label><div class="cam"><button class="btn ghost">Add photo or PDF</button></div></div>
+    </div>
+    <div class="fsave"><button class="btn ghost">Cancel</button><button class="btn">Save fuel entry</button></div></div>`, '', 'Golf');
+}
+
+function draw(svg) {
+  const w = svg.clientWidth, h = 170, l = 34, r = 6, t = 8, b = 22, iw = w - l - r, ih = h - t - b;
+  const d = P.fuelPrice, lo = 1.6, hi = 1.85, x = i => l + i / (d.length - 1) * iw, y = v => t + ih - (v - lo) / (hi - lo) * ih;
+  let o = '';
+  [1.6, 1.7, 1.8].forEach(v => o += `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="#2B2E32" stroke-width="2"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${P.num(v, 2)}</text>`);
+  o += `<polyline points="${d.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="#F2F0EA" stroke-width="2.5" stroke-linejoin="round"/>`;
+  d.forEach((v, i) => o += `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="#17191B" stroke="#F2F0EA" stroke-width="1.5"/>`);
+  ['2024', '2025', '2026'].forEach((s, i) => o += `<text x="${x(i * 8)}" y="${h - 5}" text-anchor="${i ? 'middle' : 'start'}">${s}</text>`);
+  svg.innerHTML = o;
+}
+
+const put = (id, html) => document.getElementById(id).innerHTML = html;
+put('home-d', home()); put('home-m', home());
+put('tl-d', timeline()); put('tl-m', timeline());
+put('st-d', stats()); put('st-m', stats());
+put('in-d', form()); put('in-m', form());
+const charts = new ResizeObserver(es => es.forEach(e => draw(e.target)));
+document.querySelectorAll('svg.chart').forEach(s => charts.observe(s));
+}
+</script>
+</body>
+</html>

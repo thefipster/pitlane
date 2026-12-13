@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitlane design mockups</title>
+<meta name="claude:search" content="Index of four dark-theme design directions for Pitlane, a self-hosted car cost tracker: Service book, Tachograph, Pit board, and Tachograph board, which combines the last two. Each links to mockups of the car list, timeline, statistics and new-entry form on desktop and phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Semi+Condensed:wght@600&family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#202224;color:#ECEBE6;font:16px/1.55 Barlow,system-ui,sans-serif;color-scheme:dark}
+main{max-width:1180px;margin:0 auto;padding:48px 20px 72px}
+h1{font:600 44px/1.05 'Barlow Semi Condensed',sans-serif;margin:0 0 10px}
+.intro{max-width:66ch;color:#B4B6B2;margin:0 0 36px}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+a.dir{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:12px;overflow:hidden;outline-offset:3px}
+a.dir:focus-visible{outline:3px solid #ECEBE6}
+.sw{height:190px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
+.txt{background:#2A2C2F;padding:18px 22px 22px;flex:1}
+.txt h2{margin:0 0 6px;font:500 20px/1.2 Barlow}
+.txt p{margin:0;color:#B4B6B2;font-size:15px}
+.txt ul{margin:12px 0 0;padding-left:18px;color:#B4B6B2;font-size:15px}
+.a .sw{background:#0E1B1E;color:#E3E5DC}
+.a .sw b{font:600 54px/1 'Barlow Semi Condensed'}
+.a .sw span{display:inline-flex;align-self:flex-start;background:#F1F0E8;color:#151A1B;border-radius:4px;font:600 18px/1 'Barlow Semi Condensed';padding:6px 9px 6px 6px;margin-bottom:10px;border-left:12px solid #25449A}
+.b .sw{background:#1C1B22;color:#ECE9F1}
+.b .sw b{font:780 54px/1 Archivo;font-variation-settings:"wdth" 125}
+.b .sw i{display:flex;gap:4px;align-items:flex-end;height:44px;margin-bottom:12px}
+.b .sw i s{width:12px;background:#4A4757;border-radius:2px 2px 0 0}
+.b .sw i s.on{background:#B8A8F5}
+.c .sw{background:#17191B;gap:4px}
+.c .sw div{background:linear-gradient(#2F3338,#272A2E);font:800 46px/1 'Big Shoulders Display';padding:6px 12px 2px;border-radius:2px;color:#F2F0EA}
+.d .sw{background:#1C1B22;color:#ECE9F1}
+.d .sw b{font:800 60px/1 'Big Shoulders Display'}
+.d .sw i{display:flex;gap:4px;align-items:flex-end;height:44px;margin-bottom:12px}
+.d .sw i s{width:12px;background:#4A4757;border-radius:2px 2px 0 0}
+.d .sw i s.on{background:#B8A8F5}
+.d .txt{box-shadow:inset 0 3px 0 #B8A8F5}
+.notes{margin-top:44px;max-width:70ch;color:#B4B6B2}
+.notes h2{color:#ECEBE6;font:600 24px/1.2 'Barlow Semi Condensed';margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pitlane design mockups</h1>
+  <p class="intro">Four dark-theme directions from spec v1. Each one shows the car list, a car's timeline, its statistics and the new-entry form, side by side on desktop and phone. All three use the same sample data: a 2016 Golf whose failed inspection led to a brake repair and a re-inspection, a Zoe, and an archived Fiesta.</p>
+  <div class="dirs">
+    <a class="dir d" href="d-tachograph-board.html"><div class="sw"><i><s style="height:80%"></s><s style="height:16%"></s><s style="height:14%"></s><s style="height:27%"></s><s style="height:18%"></s><s style="height:44%"></s><s style="height:20%"></s><s style="height:17%"></s><s class="on" style="height:96%"></s><s style="height:20%"></s><s style="height:22%"></s><s style="height:28%"></s></i><b>GOLF</b></div>
+      <div class="txt"><h2>D. Tachograph board (B + C)</h2><p>B's layout, palette, year disc and spine timeline, set in C's type: Big Shoulders Display for names and amounts, Atkinson Hyperlegible Next for everything else.</p>
+      <ul><li>Your pick, so it's first</li><li>Amounts in the timeline read like a pit board</li></ul></div></a>
+    <a class="dir a" href="a-service-book.html"><div class="sw"><span>M GT 4821</span><b>Golf</b></div>
+      <div class="txt"><h2>A. Service book</h2><p>Petrol-ink pages from a German service booklet. Licence plates identify the cars, and the next inspection shows as a round inspection sticker.</p>
+      <ul><li>Calmest and closest to a classic list layout</li><li>Statistics laid out as a spec sheet</li></ul></div></a>
+    <a class="dir b" href="b-tachograph.html"><div class="sw"><i><s style="height:80%"></s><s style="height:16%"></s><s style="height:14%"></s><s style="height:27%"></s><s style="height:18%"></s><s style="height:44%"></s><s style="height:20%"></s><s style="height:17%"></s><s class="on" style="height:96%"></s><s style="height:20%"></s><s style="height:22%"></s><s style="height:28%"></s></i><b>Golf</b></div>
+      <div class="txt"><h2>B. Tachograph</h2><p>Graphite with wide Archivo type. A side rail lists the cars, the timeline has a spine with a trace linking each follow-up thread, and the statistics open on a radial year disc.</p>
+      <ul><li>Monthly spend strips on the car list</li><li>Live price-per-litre check in the form</li></ul></div></a>
+    <a class="dir c" href="c-pit-board.html"><div class="sw"><div>GOLF</div><div>3.125 €</div></div>
+      <div class="txt"><h2>C. Pit board</h2><p>Slatted pit-wall boards with big condensed numerals. Designed phone-first, with a bottom bar and a fuel form that is mostly three big numbers.</p>
+      <ul><li>Thread panel beside the timeline</li><li>Consumption preview before saving</li></ul></div></a>
+  </div>
+  <section class="notes"><h2>What they share</h2>
+    <p>All three follow spec section 5: dark only, tabular figures, category colour used only as small markers, and charts drawn as plain SVG or HTML bars. Inputs are drawn by hand here; in the app they would be MudBlazor fields themed to match. Amounts and dates use de-DE formatting with EUR.</p></section>
+</main>
+</body>
+</html>

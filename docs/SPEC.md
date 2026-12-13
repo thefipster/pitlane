@@ -151,6 +151,8 @@ Statistics with insufficient data show a short explanation instead of a value.
 
 ## 5. UI & design
 
+The concrete visual design (tokens, typography, page layouts) is in [DESIGN.md](DESIGN.md), with mockups in [`mockups/`](mockups/).
+
 - **Clean, modern, minimalist, dark theme only.** Focus on content and typography rather than chrome: strong type hierarchy, generous spacing, tabular figures for amounts and odometer readings, restrained colour (category colours only as small markers).
 - Must not look like a default Material UI app.
 - **Layout, navigation, page structure and typography are hand-written HTML/CSS.**

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitlane mockup D: Tachograph board</title>
+<meta name="claude:search" content="Design mockup for Pitlane, a self-hosted car cost tracker, in a dark graphite style with condensed Big Shoulders Display numerals and Atkinson Hyperlegible Next text. Shows the car list with monthly spend strips, a spine timeline that ties follow-up entries together, a radial year disc for statistics, and a pump-first new-entry form, on desktop and phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1C1B22; --side:#17161C; --panel:#23222B; --raise:#2C2A35; --rule:#34323E;
+  --text:#ECE9F1; --muted:#9C98A9; --faint:#666274; --trace:#B8A8F5;
+  --c-purchase:#D8C690; --c-fuel:#7DB6E0; --c-insurance:#D79BC8; --c-tax:#E0A080;
+  --c-repair:#EE7B7B; --c-maintenance:#8CCB9B; --c-inspection:#EDD56A; --c-other:#9C98A9;
+  --board:'Big Shoulders Display',Impact,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2E2D33;color:var(--text);font:16px/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wide{font-family:var(--board)}
+.canvas{max-width:1360px;margin:0 auto;padding:32px 20px 80px}
+.canvas>header{margin-bottom:28px;color:#D3D0DA}
+.canvas>header h1{font:800 34px/1 var(--board);margin:0 0 6px}
+.canvas>header p{margin:0;max-width:68ch;color:#ABA8B4}
+.shot{margin:40px 0 0}
+.shot>figcaption{color:#ABA8B4;font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.frame{background:var(--bg);border-radius:10px;overflow:hidden;container-type:inline-size;box-shadow:0 30px 60px -30px #000}
+.frame.desk{flex:1 1 800px}
+.frame.phone{width:390px;flex:none;border-radius:34px;border:10px solid #111015;height:844px;overflow-y:auto;scrollbar-width:none}
+@media (max-width:860px){.frame.desk{flex-basis:100%}}
+@media (max-width:440px){.frame.phone{width:100%;border-width:6px}}
+
+/* ---------- app shell: side rail ---------- */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+.rail{background:var(--side);padding:22px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--rule)}
+.rail .brand{font-family:var(--board);font-weight:900;font-size:24px;text-transform:uppercase;letter-spacing:.02em;padding:0 10px 18px;color:var(--text);text-decoration:none}
+.rail a.car{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:15px}
+.rail a.car small{font-size:13px;color:var(--faint)}
+.rail a.car[aria-current]{background:var(--raise);color:var(--text)}
+.rail .sep{height:1px;background:var(--rule);margin:12px 10px}
+.rail .foot{margin-top:auto;padding:10px;color:var(--faint);font-size:14px}
+.main{padding:36px 40px 48px;position:relative}
+.top{display:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--trace);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--trace);color:#1C1B22;border:0;border-radius:999px;padding:11px 20px;font-weight:650;min-height:44px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--rule)}
+h2{font-family:var(--board);font-weight:800;font-size:54px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
+
+/* ---------- home ---------- */
+.home-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.fleet{display:flex;flex-direction:column;gap:0}
+.car-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:26px 0;border-top:1px solid var(--rule);align-items:end}
+.car-row .n{font-family:var(--board);font-weight:800;font-size:60px;line-height:1;text-transform:uppercase}
+.car-row .s{color:var(--muted);font-size:15px;margin-top:8px}
+.car-row .figs{display:flex;gap:10px 22px;margin-top:16px}
+.car-row .figs div small{display:block;color:var(--muted);font-size:13px}
+.car-row .figs div b{font-family:var(--board);font-weight:800;font-size:25px;line-height:1.1;white-space:nowrap}
+.car-row .figs{flex-wrap:wrap}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:92px}
+.strip span{background:var(--faint);border-radius:2px 2px 0 0;position:relative}
+.strip span.now{background:var(--trace)}
+.strip-x{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--faint);margin-top:6px;text-align:center}
+.car-row.arch{opacity:.5}
+.car-row.arch .n{font-size:40px}
+.archived-note{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;padding-top:18px;border-top:1px solid var(--rule)}
+
+/* ---------- car header ---------- */
+.ch{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.ch h2{font-size:80px}
+.ch .meta{color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.ch .meta b{color:var(--text);font-weight:600}
+.due{border:1px solid var(--rule);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center}
+.due .ring{width:42px;height:42px;border-radius:50%;border:3px solid var(--c-inspection);display:grid;place-items:center;font-family:var(--board);font-weight:800;font-size:19px}
+.due p{margin:0;font-size:14px;color:var(--muted);line-height:1.3}
+.due p b{display:block;color:var(--text);font-size:16px;font-weight:600}
+.tabs{display:flex;gap:6px;margin:26px 0 0;padding:4px;background:var(--side);border-radius:999px;width:max-content;max-width:100%}
+.tabs a{padding:8px 16px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:15px}
+.tabs a[aria-current]{background:var(--raise);color:var(--text)}
+
+/* ---------- timeline ---------- */
+.tl-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
+.select{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:999px;padding:8px 14px;color:var(--muted);font-size:15px;min-height:44px}
+.select b{color:var(--text);font-weight:500}
+.tl{position:relative;padding-left:0}
+.yr{font-family:var(--board);font-weight:900;font-size:120px;line-height:1;color:var(--raise);margin:10px 0 -18px;letter-spacing:-.02em}
+.mo{display:grid;grid-template-columns:96px 22px minmax(0,1fr);position:relative}
+.mo h3{grid-column:1/-1;margin:26px 0 6px;font-weight:650;font-size:15px;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+.mo h3 b{color:var(--text);font-family:var(--board);font-weight:800;font-size:24px;text-transform:uppercase}
+.it{display:contents}
+.it .d{grid-column:1;padding:12px 0;color:var(--muted);font-size:15px;text-align:right;padding-right:16px}
+.it .sp{grid-column:2;position:relative}
+.it .sp::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--rule)}
+.it .sp::after{content:"";position:absolute;left:50%;top:19px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--c)}
+.it .body{grid-column:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 44px 12px 16px;border-radius:10px;position:relative}
+.it .t{font-weight:560;grid-column:1;grid-row:1}
+.it .x{color:var(--muted);font-size:14px;grid-column:1}
+.it .a{font-family:var(--board);font-weight:800;font-size:28px;line-height:1;text-align:right;grid-row:1;grid-column:2;white-space:nowrap}
+.it .a.cr{color:var(--c-maintenance)}
+.it .cat{grid-column:2;text-align:right;font-size:13px;color:var(--faint)}
+.it.th .body{background:color-mix(in srgb,var(--trace) 7%,transparent)}
+.att{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:13px;color:var(--muted);font-weight:400}
+.att::before{content:"";width:10px;height:12px;border:1.5px solid currentColor;border-radius:2px}
+.thread-line{position:absolute;right:14px;width:2px;background:var(--trace);border-radius:2px;pointer-events:none}
+.thread-line i{position:absolute;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--trace)}
+.thread-tag{display:inline-flex;margin-top:4px;font-size:13px;color:var(--trace)}
+.fab{display:none}
+
+/* ---------- stats ---------- */
+.st{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;margin-top:30px;align-items:center}
+.disc svg{width:100%;height:auto;display:block}
+.disc text{font-family:'Atkinson Hyperlegible Next',sans-serif;fill:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px}
+.kv div{display:flex;flex-direction:column;gap:2px}
+.kv b{font-family:var(--board);font-weight:800;font-size:40px;line-height:1.1;white-space:nowrap}
+.kv b small{font:500 15px 'Atkinson Hyperlegible Next',sans-serif;color:var(--muted)}
+.kv span{color:var(--muted);font-size:14px}
+.kv .big b{font-size:58px}
+.kv .big{grid-column:1/-1}
+.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px;margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
+.lower h4{margin:0 0 4px;font-family:var(--board);font-weight:800;font-size:24px;line-height:1.05;text-transform:uppercase}
+.lower p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.catl{list-style:none;margin:0;padding:0}
+.catl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:6px 0;font-size:15px}
+.catl i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--panel);overflow:hidden;display:block}
+.catl i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c)}
+.catl .neg{color:var(--c-maintenance)}
+svg text{font-variant-numeric:tabular-nums}
+.chart text{font-size:12px;fill:var(--muted);font-family:'Atkinson Hyperlegible Next',sans-serif}
+
+/* ---------- form ---------- */
+.fm{max-width:640px}
+.pump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--rule);border-radius:16px;overflow:hidden;margin:26px 0 6px}
+.pump label{display:block;background:var(--panel);padding:14px 18px 16px;font-size:14px;color:var(--muted)}
+.pump input{all:unset;display:block;width:100%;font-family:var(--board);font-weight:800;font-size:54px;line-height:1.15;color:var(--text);margin-top:4px}
+.pump .u{font-family:var(--board);font-weight:700;font-size:24px;color:var(--muted);font-weight:500}
+.pump .w{display:flex;align-items:baseline;gap:8px}
+.derived{color:var(--muted);font-size:14px;margin:6px 2px 22px}
+.derived b{color:var(--text);font-weight:600}
+.catpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.catpick button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:transparent;color:var(--muted);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.catpick button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.catpick button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fl .full{grid-column:1/-1}
+.fld label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.fld .in{display:flex;align-items:center;border-bottom:1.5px solid var(--rule);min-height:46px;font-size:17px}
+.fld .in input{all:unset;flex:1;min-width:0}
+.fld .in span{color:var(--muted)}
+.fld.warn .in{border-color:var(--c-inspection)}
+.warnmsg{display:flex;gap:10px;font-size:14px;color:var(--c-inspection);margin-top:8px;line-height:1.4}
+.warnmsg::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;background:var(--c-inspection);color:var(--bg);font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1.5px solid var(--rule);font-size:17px}
+.sw i{width:44px;height:26px;border-radius:13px;background:var(--trace);position:relative}
+.sw i::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.upl{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.upl .th{width:72px;height:88px;border-radius:8px;background:linear-gradient(170deg,#E3DFEA,#A39FAE);position:relative}
+.upl .th small{position:absolute;left:6px;bottom:4px;font-size:11px;color:#23222B}
+.upl .add{width:72px;height:88px;border-radius:8px;border:1.5px dashed var(--rule);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;background:none}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:28px}
+
+@container (max-width:1060px){
+  .st{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+  .kv{grid-template-columns:minmax(0,1fr);gap:16px}
+  .kv b{font-size:32px}.kv .big b{font-size:46px}
+}
+/* ---------- phone ---------- */
+@container (max-width:720px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--rule)}
+  .top b{font-family:var(--board);font-weight:900;font-size:22px;text-transform:uppercase}
+  .top span{color:var(--muted);font-size:15px}
+  .main{padding:22px 18px 30px}
+  h2{font-size:44px}
+  .ch h2{font-size:60px}
+  .car-row{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}
+  .car-row .n{font-size:50px}
+  .strip{height:56px}
+  .yr{font-size:84px;margin-bottom:-12px}
+  .it .a{font-size:24px}
+  .mo{grid-template-columns:30px 18px minmax(0,1fr)}
+  .it .d{padding-right:6px;font-size:14px}
+  .it .body{padding:12px 30px 12px 10px}
+  .it .cat{display:none}
+  .thread-line{right:10px}
+  .tl-tools .btn{display:none}
+  .fab{display:flex;position:sticky;bottom:18px;margin:20px 0 0 auto;width:max-content;box-shadow:0 10px 30px -6px #000}
+  .st{grid-template-columns:minmax(0,1fr);gap:24px}
+  .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv b{font-size:30px}.kv .big b{font-size:46px}
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .pump input{font-size:44px}
+  .acts{position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:16px}
+  .acts .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header>
+    <h1>D. Tachograph board</h1>
+    <p>B's layout and palette set in C's type. Big Shoulders Display, the condensed pit-board face, carries car names, month headings and every amount, so totals read like a board even inside the quiet graphite layout. Atkinson Hyperlegible Next keeps titles, notes and labels easy to read on a phone in sunlight. The side rail, spine timeline with its thread trace, year disc and pump-first form are unchanged from B.</p>
+  </header>
+  <figure class="shot"><figcaption>Home: car list, with 2026 spend per month for each car</figcaption><div class="row"><div class="frame desk" id="home-d"></div><div class="frame phone" id="home-m"></div></div></figure>
+  <figure class="shot"><figcaption>Car page: timeline, filtered to all categories, with the inspection thread traced on the right</figcaption><div class="row"><div class="frame desk" id="tl-d"></div><div class="frame phone" id="tl-m"></div></div></figure>
+  <figure class="shot"><figcaption>Statistics: the year disc</figcaption><div class="row"><div class="frame desk" id="st-d"></div><div class="frame phone" id="st-m"></div></div></figure>
+  <figure class="shot"><figcaption>New entry, showing the odometer warning (the reading is lower than the last one; saving still works)</figcaption><div class="row"><div class="frame desk" id="in-d"></div><div class="frame phone" id="in-m"></div></div></figure>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const P = window.PL;
+const cv = k => `var(--c-${k})`;
+const zoeMonths = [88, 92, 79, 95, 81, 74, 70, 83, 96, 101, 118, 125.35];
+
+const shell = (body, cur) => `<div class="app">
+  <aside class="rail"><a class="brand" href="#">Pitlane</a>
+    ${P.cars.filter(c => !c.archived).map(c => `<a class="car" href="#" ${cur === c.id ? 'aria-current="page"' : ''}>${c.name}<small>${c.plate}</small></a>`).join('')}
+    <a class="car" href="#">Add car</a><div class="sep"></div>
+    <a class="car" href="#" ${cur === 0 ? 'aria-current="page"' : ''}>All cars</a><a class="car" href="#">Export CSV</a>
+    <div class="foot">Fiesta is archived</div></aside>
+  <div><div class="top"><b>Pitlane</b><span>${cur ? P.cars[cur - 1].name : 'All cars'}</span></div><main class="main">${body}</main></div></div>`;
+
+/* ---- home ---- */
+function home() {
+  const rows = P.cars.map(c => {
+    const m = c.id === 1 ? P.byMonth2026 : c.id === 2 ? zoeMonths : null;
+    const mx = 800;
+    const strip = m ? `<div><div class="strip" aria-label="2026 spend per month">${m.map((v, i) => `<span class="${i === 11 ? 'now' : ''}" style="height:${Math.max(3, v / mx * 100)}%" title="${P.monthShort(i)}: ${P.eur(v)}"></span>`).join('')}</div>
+      <div class="strip-x">${m.map((v, i) => `<span>${P.monthShort(i)[0]}</span>`).join('')}</div></div>` : `<div class="s">Sold ${P.date(c.sold)} for ${P.eur0(c.salePrice)}</div>`;
+    return `<section class="car-row${c.archived ? ' arch' : ''}"><div><div class="n">${c.name}</div><div class="s">${c.make} ${c.model}, ${c.year}, ${c.plate}</div>
+      <div class="figs"><div><small>2026</small><b>${c.thisYear ? P.eur(c.thisYear) : '–'}</b></div><div><small>Total</small><b>${P.eur(c.total)}</b></div>${c.archived ? '' : `<div><small>Odometer</small><b>${P.num(c.odo)} km</b></div>`}</div></div>${strip}</section>`;
+  }).join('');
+  return shell(`<div class="home-head"><div><h2>All cars</h2><p class="lede">4.227,15 € spent in 2026 across two cars. The Golf's September spike is its failed inspection and brake repair.</p></div><button class="btn">Add car</button></div>
+    <div class="fleet">${rows}</div><div class="archived-note"><span>Showing archived cars</span><span>Hide</span></div>`, 0);
+}
+
+/* ---- car header ---- */
+function head(tab) {
+  const c = P.cars[0];
+  return `<div class="ch"><div><h2>${c.name}</h2><div class="meta"><span>${c.plate}</span><span>${c.make} ${c.model}</span><span>${c.year}</span><span><b>${P.num(c.odo)} km</b></span></div></div>
+    <div class="due"><span class="ring">09</span><p><b>Inspection due</b>September 2028</p></div></div>
+    <nav class="tabs"><a href="#" ${tab === 'tl' ? 'aria-current="page"' : ''}>Timeline</a><a href="#" ${tab === 'st' ? 'aria-current="page"' : ''}>Statistics</a><a href="#">Details</a></nav>`;
+}
+
+/* ---- timeline ---- */
+function timeline() {
+  const thread = new Set([296, 298, 301]);
+  const it = e => {
+    const f = e.follows && P.find(e.follows);
+    const x = [e.odo ? P.num(e.odo) + ' km' : '', e.qty ? `${P.num(e.qty, 2)} L${e.full ? '' : ', partial fill'}` : '', f ? `follow-up of ${f.title.toLowerCase()}` : ''].filter(Boolean).join(', ');
+    return `<div class="it${thread.has(e.id) ? ' th' : ''}" style="--c:${cv(e.cat)}" ${thread.has(e.id) ? 'data-thread' : ''}>
+      <div class="d">${P.day(e.date)}</div><div class="sp"></div>
+      <div class="body"><div class="t">${e.title}${e.att ? `<span class="att">${e.att}</span>` : ''}</div><div class="a${e.amount < 0 ? ' cr' : ''}">${P.eur(e.amount)}</div>
+      <div class="x">${x}${e.id === 296 ? `<br><span class="thread-tag">Thread of 3 entries, ${P.eur(579.20)} in total</span>` : ''}</div><div class="cat">${P.cats[e.cat].name}</div></div></div>`;
+  };
+  const months = P.groups().map(g => `<div class="mo"><h3><b>${P.monthName(g.key + '-01')}</b>${P.eur(g.items.reduce((s, e) => s + e.amount, 0))}</h3>${g.items.map(it).join('')}</div>`).join('');
+  return shell(`${head('tl')}<div class="tl-tools"><span class="select">Show <b>All categories</b></span><button class="btn">Add entry</button></div>
+    <div class="tl"><div class="yr wide">2026</div>${months}</div><button class="btn fab">Add entry</button>`, 1);
+}
+
+/* ---- stats ---- */
+function stats() {
+  const s = P.stats, mx = Math.max(...P.byCategory.map(x => Math.abs(x[1])));
+  const run = P.byCategory.filter(([k]) => k !== 'purchase'), rmx = Math.max(...run.map(x => Math.abs(x[1])));
+  return shell(`${head('st')}
+    <div class="st"><div class="disc">${disc()}</div>
+      <div class="kv">
+        <div class="big"><b>${P.eur(s.total)}</b><span>Total cost since March 2021. Not sold, so net cost is the same.</span></div>
+        <div><b>${P.eur(s.runningPerMonth)}</b><span>Running cost per month, without purchase</span></div>
+        <div><b>${P.num(s.perKm, 2)} €<small> /km</small></b><span>Over ${P.num(s.distance)} km driven</span></div>
+        <div><b>${P.num(s.consumption, 1)}<small> L/100 km</small></b><span>Average between full tanks</span></div>
+        <div><b>${P.num(s.fuelNow, 2)} €<small> /L</small></b><span>Last fill, up from 1,66 € in January 2025</span></div>
+      </div></div>
+    <div class="lower">
+      <section><h4>Running costs by category</h4><p>Purchase (${P.eur(12900)}) left out so the rest stays readable.</p>
+        <ul class="catl">${run.map(([k, v]) => `<li style="--c:${cv(k)};--w:${Math.abs(v) / rmx * 100}%"><span>${P.cats[k].name}</span><span class="${v < 0 ? 'neg' : ''}">${P.eur(v)}</span><i></i></li>`).join('')}</ul></section>
+      <section><h4>Cost per year</h4><p>2021 includes the purchase.</p><svg class="chart" data-k="year" width="100%" height="200"></svg></section>
+      <section><h4>Fuel price per litre</h4><p>Each fill since January 2024.</p><svg class="chart" data-k="price" width="100%" height="200"></svg></section>
+    </div>`, 1);
+}
+
+function disc() {
+  const d = P.byMonth2026, cx = 210, cy = 210, r0 = 92, r1 = 196, mx = 800, gap = .035;
+  let o = `<svg viewBox="0 0 420 420" role="img" aria-label="2026 cost per month as a disc; September highest at 731 euros">`;
+  [.25, .5, .75, 1].forEach(f => o += `<circle cx="${cx}" cy="${cy}" r="${r0 + (r1 - r0) * f}" fill="none" stroke="#34323E" stroke-width="1" ${f < 1 ? 'stroke-dasharray="2 4"' : ''}/>`);
+  d.forEach((v, i) => {
+    const a0 = (i / 12) * 2 * Math.PI - Math.PI / 2 + gap, a1 = ((i + 1) / 12) * 2 * Math.PI - Math.PI / 2 - gap;
+    const r = r0 + (r1 - r0) * Math.min(1, v / mx);
+    const p = (rr, a) => `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    o += `<path d="M${p(r0, a0)} L${p(r, a0)} A${r},${r} 0 0 1 ${p(r, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)}Z" fill="${i === 8 ? '#B8A8F5' : i === 11 ? '#ECE9F1' : '#4A4757'}"><title>${P.monthShort(i)} 2026: ${P.eur(v)}</title></path>`;
+    const am = (i + .5) / 12 * 2 * Math.PI - Math.PI / 2;
+    o += `<text x="${cx + (r0 - 14) * Math.cos(am)}" y="${cy + (r0 - 14) * Math.sin(am) + 4}" text-anchor="middle" style="font-size:11px">${P.monthShort(i)[0]}</text>`;
+  });
+  o += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:900 44px 'Big Shoulders Display';fill:#ECE9F1">2026</text>
+    <text x="${cx}" y="${cy + 24}" text-anchor="middle" style="font-size:14px">${P.eur(3124.80)}</text>
+    <text x="${cx + 150}" y="${cy + 118}" style="font-size:12px;fill:#B8A8F5">Sep ${P.eur0(731)}</text></svg>`;
+  return o;
+}
+
+/* ---- form ---- */
+function form(warn) {
+  const cats = Object.keys(P.cats).map(k => `<button style="--c:${cv(k)}" aria-pressed="${k === 'fuel'}">${P.cats[k].name}</button>`).join('');
+  return shell(`<div class="fm"><p class="lede" style="margin:0 0 6px">Golf</p><h2>New entry</h2>
+    <div class="pump"><label>Amount<span class="w"><input value="72,40" aria-label="Amount"><span class="u">€</span></span></label>
+      <label>Quantity<span class="w"><input value="40,12" aria-label="Quantity in litres"><span class="u">L</span></span></label></div>
+    <p class="derived">That's <b>1,80 € per litre</b>, 0,01 € more than last time.</p>
+    <div class="catpick" role="group" aria-label="Category">${cats}</div>
+    <div class="fl">
+      <div class="fld"><label>Date</label><div class="in"><input value="13.12.2026" aria-label="Date"></div></div>
+      <div class="fld warn"><label>Odometer</label><div class="in"><input value="87.142" aria-label="Odometer"><span>km</span></div></div>
+      <div class="full warnmsg">87.142 km is lower than the 87.412 km logged on 08.12.2026. Check for a typo; you can still save.</div>
+      <div class="full sw">Full tank<i role="switch" aria-checked="true" aria-label="Full tank"></i></div>
+      <div class="fld full"><label>Title</label><div class="in"><input value="Full tank" aria-label="Title"></div></div>
+      <div class="fld full"><label>Follows</label><div class="in"><input placeholder="None. Search date, title or amount" aria-label="Follows"></div></div>
+      <div class="fld full"><label>Notes</label><div class="in"><input placeholder="Optional" aria-label="Notes"></div></div>
+      <div class="fld full"><label>Receipts</label><div class="upl"><div class="th"><small>receipt.jpg</small></div><button class="add">Add file</button></div></div>
+    </div>
+    <div class="acts"><button class="btn ghost">Cancel</button><button class="btn">Save entry</button></div></div>`, 1);
+}
+
+/* ---- charts ---- */
+function draw(svg) {
+  const w = svg.clientWidth, h = 200, k = svg.dataset.k, l = 34, r = 6, t = 10, b = 22, iw = w - l - r, ih = h - t - b;
+  let o = '';
+  if (k === 'year') {
+    const d = P.byYear, mx = 4000, bw = iw / d.length;
+    [0, 2000, 4000].forEach(v => { const y = t + ih - v / mx * ih; o += `<line x1="${l}" x2="${w - r}" y1="${y}" y2="${y}" stroke="#34323E"/><text x="${l - 6}" y="${y + 4}" text-anchor="end">${v / 1000}k</text>`; });
+    d.forEach(([yr, v], i) => { const bh = Math.min(v, mx) / mx * ih, x = l + i * bw + bw * .2;
+      o += `<rect x="${x}" y="${t + ih - bh}" width="${bw * .6}" height="${bh}" rx="2" fill="${yr === 2026 ? '#B8A8F5' : '#4A4757'}"/>`;
+      if (v > mx) o += `<path d="M${x - 2} ${t + 10} l${bw * .6 + 4} -6 M${x - 2} ${t + 16} l${bw * .6 + 4} -6" stroke="#1C1B22" stroke-width="3"/><text x="${x + bw * .3}" y="${t + 30}" text-anchor="middle" style="fill:#ECE9F1">14,5k</text>`;
+      o += `<text x="${x + bw * .3}" y="${h - 5}" text-anchor="middle">${String(yr).slice(2)}</text>`; });
+  } else {
+    const d = P.fuelPrice, lo = 1.6, hi = 1.85, x = i => l + i / (d.length - 1) * iw, y = v => t + ih - (v - lo) / (hi - lo) * ih;
+    [1.6, 1.7, 1.8].forEach(v => o += `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="#34323E"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${P.num(v, 2)}</text>`);
+    o += `<path d="M${d.map((v, i) => x(i) + ' ' + y(v)).join(' L')} L${x(d.length - 1)} ${t + ih} L${l} ${t + ih}Z" fill="#7DB6E0" opacity=".12"/>`;
+    o += `<polyline points="${d.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="#7DB6E0" stroke-width="2" stroke-linejoin="round"/>`;
+    ['24', '25', '26'].forEach((s, i) => o += `<text x="${x(i * 8)}" y="${h - 5}" text-anchor="${i ? 'middle' : 'start'}">${s}</text>`);
+  }
+  svg.innerHTML = o;
+}
+
+/* thread trace: one violet line through the rows of a follow-up thread */
+function trace(tl) {
+  tl.querySelector('.thread-line')?.remove();
+  const rows = [...tl.querySelectorAll('[data-thread] .body')];
+  if (rows.length < 2) return;
+  const base = tl.getBoundingClientRect().top, ys = rows.map(r => r.getBoundingClientRect().top - base + 24);
+  const top = Math.min(...ys), bot = Math.max(...ys);
+  const line = document.createElement('div');
+  line.className = 'thread-line';
+  line.style.cssText = `top:${top}px;height:${bot - top}px`;
+  line.innerHTML = ys.map(y => `<i style="top:${y - top - 5}px"></i>`).join('');
+  tl.appendChild(line);
+}
+
+const put = (id, html) => document.getElementById(id).innerHTML = html;
+put('home-d', home()); put('home-m', home());
+put('tl-d', timeline()); put('tl-m', timeline());
+put('st-d', stats()); put('st-m', stats());
+put('in-d', form()); put('in-m', form());
+const charts = new ResizeObserver(es => es.forEach(e => draw(e.target)));
+document.querySelectorAll('svg.chart').forEach(s => charts.observe(s));
+const traces = new ResizeObserver(es => es.forEach(e => trace(e.target)));
+document.fonts.ready.then(() => document.querySelectorAll('.tl').forEach(t => traces.observe(t)));
+}
+</script>
+</body>
+</html>
