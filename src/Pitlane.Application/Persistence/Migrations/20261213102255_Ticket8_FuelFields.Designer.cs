@@ -11,7 +11,7 @@ using Pitlane.Application.Persistence;
 namespace Pitlane.Application.Persistence.Migrations
 {
     [DbContext(typeof(PitlaneDbContext))]
-    [Migration("20261213102138_Ticket8_FuelFields")]
+    [Migration("20261213102255_Ticket8_FuelFields")]
     partial class Ticket8_FuelFields
     {
         /// <inheritdoc />
@@ -19,6 +19,43 @@ namespace Pitlane.Application.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
+
+            modelBuilder.Entity("Pitlane.Application.Attachments.Attachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EntryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntryId");
+
+                    b.ToTable("Attachments", (string)null);
+                });
 
             modelBuilder.Entity("Pitlane.Application.Cars.Car", b =>
                 {
@@ -123,6 +160,17 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.HasIndex("CarId", "Date");
 
                     b.ToTable("Entries", (string)null);
+                });
+
+            modelBuilder.Entity("Pitlane.Application.Attachments.Attachment", b =>
+                {
+                    b.HasOne("Pitlane.Application.Entries.Entry", "Entry")
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
                 });
 
             modelBuilder.Entity("Pitlane.Application.Entries.Entry", b =>

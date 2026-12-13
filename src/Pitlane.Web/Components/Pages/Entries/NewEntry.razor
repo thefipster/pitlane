@@ -20,7 +20,9 @@ else if (_car is not null && _checks is not null)
         </div>
     </div>
 
-    <EntryForm Model="_input" CarId="CarId" Checks="_checks" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync" />
+    <EntryForm Model="_input" CarId="CarId" Checks="_checks" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync">
+        <Receipts><EntryReceipts @ref="_receipts" /></Receipts>
+    </EntryForm>
 }
 
 @code {
@@ -33,6 +35,7 @@ else if (_car is not null && _checks is not null)
     private bool _loaded;
     private EntryFormContext? _checks;
     private EntryInput _input = new();
+    private EntryReceipts? _receipts;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -65,7 +68,12 @@ else if (_car is not null && _checks is not null)
 
     private async Task CreateAsync(EntryInput input)
     {
-        await Entries.AddAsync(CarId, input);
+        var entryId = await Entries.AddAsync(CarId, input);
+        if (_receipts is not null)
+        {
+            await _receipts.SavePendingAsync(entryId);
+        }
+
         Navigation.NavigateTo($"cars/{CarId}");
     }
 }

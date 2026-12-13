@@ -25,12 +25,17 @@ public sealed class SqliteInMemoryDatabase : IAsyncDisposable
         _anchor = new SqliteConnection(connectionString);
         _anchor.Open();
 
+        AttachmentsDirectory = Path.Combine(Path.GetTempPath(), "pitlane-tests", Guid.NewGuid().ToString("N"), "attachments");
+
         Services = new ServiceCollection()
-            .AddPitlaneApplication(connectionString)
+            .AddPitlaneApplication(connectionString, AttachmentsDirectory)
             .BuildServiceProvider(validateScopes: true);
     }
 
     public ServiceProvider Services { get; }
+
+    /// <summary>A throwaway folder for attachment files, removed on dispose.</summary>
+    public string AttachmentsDirectory { get; }
 
     /// <summary>Creates the schema by applying all migrations, as the app does on startup.</summary>
     public async Task<SqliteInMemoryDatabase> MigrateAsync()
@@ -43,5 +48,9 @@ public sealed class SqliteInMemoryDatabase : IAsyncDisposable
     {
         await Services.DisposeAsync();
         await _anchor.DisposeAsync();
+        if (Directory.Exists(AttachmentsDirectory))
+        {
+            Directory.Delete(Path.GetDirectoryName(AttachmentsDirectory)!, recursive: true);
+        }
     }
 }

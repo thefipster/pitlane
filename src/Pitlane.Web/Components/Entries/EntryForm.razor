@@ -99,6 +99,11 @@
             <div class="full">
                 <MudTextField T="string" @bind-Value="Model.Notes" Label="Notes" Lines="3" Sizing="InputSizing.Auto" />
             </div>
+
+            @if (Receipts is not null)
+            {
+                <div class="full">@Receipts</div>
+            }
         </div>
 
         @if (_error is not null)
@@ -136,6 +141,9 @@
 
     /// <summary>The entry being edited, or <c>null</c> for a new one (its own follow-ups are not offered).</summary>
     [Parameter] public int? EntryId { get; set; }
+
+    /// <summary>The Receipts section (attachments), shown below Notes.</summary>
+    [Parameter] public RenderFragment? Receipts { get; set; }
 
     /// <summary>More buttons below the action bar, e.g. Delete on the edit page.</summary>
     [Parameter] public RenderFragment? ExtraActions { get; set; }

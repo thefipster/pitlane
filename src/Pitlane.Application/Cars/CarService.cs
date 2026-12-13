@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using Pitlane.Application.Attachments;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application.Cars;
@@ -8,7 +9,7 @@ namespace Pitlane.Application.Cars;
 /// Creates, edits, lists, archives and deletes cars. Each call uses its own short-lived <see cref="PitlaneDbContext"/>,
 /// so a long-lived instance (one per Blazor circuit) never serves stale data.
 /// </summary>
-public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory)
+public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory, AttachmentStore attachmentFiles)
 {
     /// <summary>Raised after any car is created, edited, archived, un-archived or deleted, so the side rail and lists can refresh.</summary>
     public event Action? Changed;
@@ -82,9 +83,12 @@ public sealed class CarService(IDbContextFactory<PitlaneDbContext> dbFactory)
             throw new ValidationException("Type the car's name exactly to confirm the deletion.");
         }
 
-        // Entries go with the car through the foreign key's ON DELETE CASCADE.
+        // Entries and their attachment rows go with the car through the foreign keys' ON DELETE CASCADE.
         db.Set<Car>().Remove(car);
         await db.SaveChangesAsync(cancellationToken);
+
+        // The files go once the rows are gone, so a failed delete never leaves rows without files.
+        attachmentFiles.DeleteCarFiles(id);
 
         Changed?.Invoke();
     }

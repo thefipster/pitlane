@@ -1,6 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pitlane.Application.Attachments;
 using Pitlane.Application.Cars;
 using Pitlane.Application.Entries;
 using Pitlane.Application.Formatting;
@@ -10,10 +12,14 @@ namespace Pitlane.Application;
 
 public static class ServiceCollectionExtensions
 {
-    /// <summary>Registers the application services and the SQLite-backed persistence.</summary>
-    public static IServiceCollection AddPitlaneApplication(this IServiceCollection services, string connectionString)
+    /// <summary>Registers the application services, the SQLite-backed persistence and the attachment file store.</summary>
+    /// <param name="attachmentsDirectory">Folder for attachment files (<c>/data/attachments</c> in the container).</param>
+    public static IServiceCollection AddPitlaneApplication(this IServiceCollection services, string connectionString, string attachmentsDirectory)
     {
         services.AddDbContextFactory<PitlaneDbContext>(options => options.UseSqlite(connectionString));
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(new AttachmentStore(attachmentsDirectory));
+        services.AddScoped<AttachmentService>();
         services.AddScoped<CarService>();
         services.AddScoped<EntryService>();
         services.AddScoped<TimelineService>();

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using MudBlazor.Services;
 using Pitlane.Application;
 using Pitlane.Application.Formatting;
+using Pitlane.Web.Attachments;
 using Pitlane.Web.Auth;
 using Pitlane.Web.Components;
 
@@ -19,11 +20,15 @@ builder.Services.AddPitlaneFormatting(builder.Configuration["PITLANE_CURRENCY"],
 
 // Database file: /data/pitlane.db in the container; override with PITLANE_DB_PATH (relative paths resolve against the content root).
 var databasePath = builder.Configuration["PITLANE_DB_PATH"] is { Length: > 0 } configured ? configured : "/data/pitlane.db";
-builder.Services.AddPitlaneApplication(Pitlane.Application.ServiceCollectionExtensions.SqliteConnectionStringForFile(Path.Combine(builder.Environment.ContentRootPath, databasePath)));
+var dataDirectory = Path.GetDirectoryName(Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, databasePath)))!;
+// Attachment files live next to the database: /data/attachments in the container.
+builder.Services.AddPitlaneApplication(
+    Pitlane.Application.ServiceCollectionExtensions.SqliteConnectionStringForFile(Path.Combine(builder.Environment.ContentRootPath, databasePath)),
+    Path.Combine(dataDirectory, "attachments"));
 
 // Keep data-protection keys (antiforgery, auth cookies) next to the database so they survive container recreation.
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Path.GetDirectoryName(Path.Combine(builder.Environment.ContentRootPath, databasePath))!, "keys")));
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "keys")));
 
 // Optional single password (PITLANE_PASSWORD). When set, every endpoint requires a login unless it opts out.
 builder.Services.AddPitlanePasswordAuthentication(builder.Configuration["PITLANE_PASSWORD"]);
@@ -60,6 +65,8 @@ app.UseAntiforgery();
 
 // Stylesheets, fonts and scripts are public so the login page can render before anyone is logged in.
 app.MapStaticAssets().AllowAnonymous();
+// Attachment files: an authenticated endpoint (fallback policy), never static files.
+app.MapPitlaneAttachments();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

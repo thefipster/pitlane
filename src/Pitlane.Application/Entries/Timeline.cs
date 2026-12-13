@@ -32,6 +32,9 @@ public sealed record TimelineRow(Entry Entry)
 
     /// <summary>How the violet thread trace passes this row in the right gutter.</summary>
     public ThreadTrace Trace { get; init; } = ThreadTrace.None;
+
+    /// <summary>How many files are attached; shown next to the title.</summary>
+    public int AttachmentCount { get; init; }
 }
 
 /// <summary>A thread's size and total cost (credits included), shown on its root row. Opens the thread view.</summary>
