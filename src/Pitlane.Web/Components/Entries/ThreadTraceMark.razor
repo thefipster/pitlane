@@ -1,0 +1,22 @@
+@* The thread trace in a timeline row's right gutter: a violet dot for thread members, and line pieces joining them. *@
+@if (Trace.IsMember || Trace.LineAbove || Trace.LineBelow)
+{
+    <span class="trace" aria-hidden="true">
+        @if (Trace.LineAbove)
+        {
+            <i class="line above"></i>
+        }
+        @if (Trace.LineBelow)
+        {
+            <i class="line below"></i>
+        }
+        @if (Trace.IsMember)
+        {
+            <i class="dot"></i>
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public ThreadTrace Trace { get; set; } = ThreadTrace.None;
+}

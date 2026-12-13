@@ -5,11 +5,11 @@
     @foreach (var year in Timeline.Years)
     {
         <section class="tl-year" aria-label="@year.Year">
-            <div class="tl-watermark" aria-hidden="true">@year.Year</div>
+            <div class="tl-watermark @(TracedFrom(year.Months[0].Rows) ? "traced" : null)" aria-hidden="true">@year.Year</div>
             @foreach (var month in year.Months)
             {
                 <div class="tl-month">
-                    <h3 class="tl-month-head">
+                    <h3 class="tl-month-head @(TracedFrom(month.Rows) ? "traced" : null)">
                         <b>@Format.MonthName(month.Month)</b>
                         <span class="visually-hidden">@month.Year</span>
                         <span class="@(month.Total < 0 ? "credit" : null)">@Format.Money(month.Total)</span>
@@ -26,4 +26,7 @@
 
 @code {
     [Parameter, EditorRequired] public Timeline Timeline { get; set; } = null!;
+
+    /// <summary>A thread trace runs from the rows above into these rows, so it continues through the heading.</summary>
+    private static bool TracedFrom(IReadOnlyList<TimelineRow> rows) => rows.Count > 0 && rows[0].Trace.LineAbove;
 }

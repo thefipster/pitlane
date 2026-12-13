@@ -180,4 +180,20 @@ public sealed class FollowUpTests : IAsyncLifetime
         Assert.Equal(new ThreadTrace(IsMember: true, LineAbove: true, LineBelow: true), rows[repair].Trace);
         Assert.Equal(new ThreadTrace(IsMember: true, LineAbove: true, LineBelow: false), rows[inspection].Trace);
     }
+
+    [Fact]
+    public async Task Follow_up_candidates_are_the_cars_entries_newest_first_except_the_entry_and_its_follow_ups()
+    {
+        var inspection = await _entries.AddAsync(_golf, Input("Main inspection, failed", 138.50m, day: 12));
+        var repair = await _entries.AddAsync(_golf, Input("Front brake discs", 412.80m, follows: inspection, day: 19));
+        var reinspection = await _entries.AddAsync(_golf, Input("Partial re-inspection", 27.90m, follows: repair, day: 26));
+        var tank = await _entries.AddAsync(_golf, Input("Full tank", 70.12m, day: 24));
+        await _entries.AddAsync(_zoe, Input("Charging", 12m));
+
+        var forNew = await _threads.GetFollowUpCandidatesAsync(_golf, entryId: null);
+        var forRepair = await _threads.GetFollowUpCandidatesAsync(_golf, entryId: repair);
+
+        Assert.Equal([reinspection, tank, repair, inspection], forNew.Select(e => e.Id));
+        Assert.Equal([tank, inspection], forRepair.Select(e => e.Id));
+    }
 }

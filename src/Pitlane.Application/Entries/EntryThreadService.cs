@@ -19,4 +19,20 @@ public sealed class EntryThreadService(IDbContextFactory<PitlaneDbContext> dbFac
         var entries = await db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId).ToListAsync(cancellationToken);
         return EntryThreads.Of(entryId, entries);
     }
+
+    /// <summary>
+    /// The entries <paramref name="entryId"/> may follow up on, newest first: all entries of the car except the
+    /// entry itself and its (transitive) follow-ups, which would make a cycle. Pass <c>null</c> for a new entry.
+    /// </summary>
+    public async Task<IReadOnlyList<Entry>> GetFollowUpCandidatesAsync(int carId, int? entryId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var entries = await db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId).ToListAsync(cancellationToken);
+
+        var excluded = entryId is { } id ? EntryThreads.SelfAndFollowUps(id, entries) : [];
+        return entries
+            .Where(e => !excluded.Contains(e.Id))
+            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Id)
+            .ToList();
+    }
 }

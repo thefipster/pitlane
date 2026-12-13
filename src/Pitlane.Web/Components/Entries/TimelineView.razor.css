@@ -38,8 +38,26 @@
 
 .tl-month-head .credit { color: var(--c-maintenance); }
 
+/* Thread trace continuing through a month heading or year watermark (same gutter as ThreadTraceMark). */
+.tl-watermark.traced, .tl-month-head.traced { position: relative; }
+
+.tl-month-head.traced::after,
+.tl-watermark.traced::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    width: 2px;
+    background: var(--trace);
+}
+
+.tl-month-head.traced::after { top: -26px; bottom: -6px; }
+
+.tl-watermark.traced::after { top: -10px; bottom: 0; }
+
 @media (max-width: 720px) {
     .tl-watermark { font-size: 84px; margin-bottom: -12px; }
 
     .tl-month { grid-template-columns: 30px 18px minmax(0, 1fr); }
+
+    .tl-month-head.traced::after, .tl-watermark.traced::after { right: 10px; }
 }

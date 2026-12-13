@@ -46,6 +46,26 @@ internal static class EntryThreads
             .ToList();
     }
 
+    /// <summary>The ids of an entry and all its (transitive) follow-ups.</summary>
+    public static HashSet<int> SelfAndFollowUps(int entryId, IReadOnlyCollection<Entry> carEntries)
+    {
+        var children = FollowUpsByParent(carEntries);
+        var ids = new HashSet<int>();
+        var pending = new Stack<int>([entryId]);
+        while (pending.TryPop(out var id))
+        {
+            if (ids.Add(id))
+            {
+                foreach (var child in children[id])
+                {
+                    pending.Push(child.Id);
+                }
+            }
+        }
+
+        return ids;
+    }
+
     private static Entry RootOf(Entry entry, Dictionary<int, Entry> byId)
     {
         var visited = new HashSet<int> { entry.Id };
