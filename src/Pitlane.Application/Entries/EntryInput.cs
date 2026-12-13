@@ -26,6 +26,9 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>When the next inspection is due. Only kept for <see cref="EntryCategory.Inspection"/> entries.</summary>
+    public DateOnly? NextDueDate { get; set; }
+
     /// <summary>Pre-fills the form with a stored entry.</summary>
     public static EntryInput From(Entry entry) => new()
     {
@@ -35,5 +38,6 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        NextDueDate = entry.NextDueDate,
     };
 }
