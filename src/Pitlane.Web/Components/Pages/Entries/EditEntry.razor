@@ -26,6 +26,7 @@ else if (_car is not null && _entry is not null && _input is not null)
     </div>
 
     <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@TimelineHref" OnSubmit="SaveAsync">
+        <Receipts><EntryReceipts EntryId="EntryId" /></Receipts>
         <ExtraActions>
             @if (_confirmDelete)
             {

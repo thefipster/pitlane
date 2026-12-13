@@ -5,7 +5,10 @@
     <span class="tl-day">@Row.Entry.Date.Day.ToString("00", Format.Culture)</span>
     <span class="tl-spine" aria-hidden="true"></span>
     <span class="tl-body">
-        <span class="tl-title">@Row.Entry.Title</span>
+        <span class="tl-title">@Row.Entry.Title@if (Row.AttachmentCount > 0)
+            {
+                <span class="tl-attachments" title="@AttachmentsLabel" aria-label="@AttachmentsLabel">@Row.AttachmentCount</span>
+            }</span>
         <span class="tl-amount @(Row.IsCredit ? "credit" : null)">@Format.Money(Row.Entry.Amount)</span>
         <span class="tl-details">@Details</span>
         <span class="tl-category">@Row.Entry.Category.DisplayName()</span>
@@ -14,6 +17,8 @@
 
 @code {
     [Parameter, EditorRequired] public TimelineRow Row { get; set; } = null!;
+
+    private string AttachmentsLabel => Row.AttachmentCount == 1 ? "1 attachment" : $"{Row.AttachmentCount} attachments";
 
     /// <summary>The secondary line: odometer, then any further details (quantity, follow-up of …).</summary>
     private string Details => string.Join(", ", DetailParts());

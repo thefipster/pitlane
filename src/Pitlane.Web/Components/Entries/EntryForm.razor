@@ -29,6 +29,8 @@
 
     <MudTextField T="string" @bind-Value="Model.Notes" Label="Notes" Lines="3" Sizing="InputSizing.Auto" />
 
+    @Receipts
+
     @if (_error is not null)
     {
         <p class="entry-form-error" role="alert">@_error</p>
@@ -50,6 +52,9 @@
 
     /// <summary>Saves the entry; a <see cref="ValidationException"/> is shown on the form.</summary>
     [Parameter, EditorRequired] public Func<EntryInput, Task> OnSubmit { get; set; } = null!;
+
+    /// <summary>The Receipts section (attachments), shown below Notes.</summary>
+    [Parameter] public RenderFragment? Receipts { get; set; }
 
     /// <summary>More buttons for the action bar, e.g. Delete on the edit page.</summary>
     [Parameter] public RenderFragment? ExtraActions { get; set; }

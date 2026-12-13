@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using MudBlazor.Services;
 using Pitlane.Application;
 using Pitlane.Application.Formatting;
+using Pitlane.Web.Attachments;
 using Pitlane.Web.Auth;
 using Pitlane.Web.Components;
 
@@ -64,6 +65,8 @@ app.UseAntiforgery();
 
 // Stylesheets, fonts and scripts are public so the login page can render before anyone is logged in.
 app.MapStaticAssets().AllowAnonymous();
+// Attachment files: an authenticated endpoint (fallback policy), never static files.
+app.MapPitlaneAttachments();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

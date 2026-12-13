@@ -1,0 +1,151 @@
+@using Pitlane.Application.Attachments
+@using Pitlane.Web.Attachments
+@inject AttachmentService Attachments
+
+@*
+    Receipts section of the entry form (SPEC §3.3, DESIGN.md "Entry form"): tiles with thumbnails plus an add tile.
+    For a saved entry (EntryId set) files are attached and removed right away. For a new entry they are held
+    until the page calls SavePendingAsync with the new entry's id.
+*@
+<div class="receipts">
+    <span class="receipts-label">Receipts</span>
+    <div class="receipts-tiles">
+        @foreach (var attachment in _stored)
+        {
+            <div class="receipt-tile @(attachment.HasThumbnail ? null : "doc")">
+                @if (attachment.HasThumbnail)
+                {
+                    <a href="@AttachmentEndpoints.Url(attachment.Id)" target="_blank" rel="noopener" title="Open @attachment.OriginalFileName">
+                        <img src="@AttachmentEndpoints.Url(attachment.Id)" alt="@attachment.OriginalFileName" loading="lazy" />
+                    </a>
+                }
+                else if (attachment.IsDownloadOnly)
+                {
+                    <a class="receipt-kind" href="@AttachmentEndpoints.Url(attachment.Id, download: true)" title="Download @attachment.OriginalFileName">HEIC</a>
+                }
+                else
+                {
+                    <a class="receipt-kind" href="@AttachmentEndpoints.Url(attachment.Id)" target="_blank" rel="noopener" title="Open @attachment.OriginalFileName">PDF</a>
+                }
+                <small class="receipt-name" title="@attachment.OriginalFileName">@attachment.OriginalFileName</small>
+                <span class="receipt-actions">
+                    <a href="@AttachmentEndpoints.Url(attachment.Id, download: true)" aria-label="Download @attachment.OriginalFileName" title="Download">↓</a>
+                    <button type="button" @onclick="() => RemoveAsync(attachment)" aria-label="Remove @attachment.OriginalFileName" title="Remove">×</button>
+                </span>
+            </div>
+        }
+        @foreach (var file in _pending)
+        {
+            <div class="receipt-tile doc pending">
+                <span class="receipt-kind">@KindLabel(file.FileName)</span>
+                <small class="receipt-name" title="@file.FileName">@file.FileName</small>
+                <span class="receipt-actions">
+                    <button type="button" @onclick="() => _pending.Remove(file)" aria-label="Remove @file.FileName" title="Remove">×</button>
+                </span>
+            </div>
+        }
+        <label class="receipt-add @(_busy ? "busy" : null)">
+            <InputFile OnChange="AddFilesAsync" multiple accept="@AttachmentTypes.Accept" disabled="@_busy" />
+            <span>@(_busy ? "Uploading…" : "Add file")</span>
+        </label>
+    </div>
+    @if (_pending.Count > 0)
+    {
+        <p class="receipts-hint">Attached when you save the entry.</p>
+    }
+    @foreach (var problem in _problems)
+    {
+        <p class="receipts-error" role="alert">@problem</p>
+    }
+</div>
+
+@code {
+    /// <summary>The saved entry, or <c>null</c> on the new-entry form.</summary>
+    [Parameter] public int? EntryId { get; set; }
+
+    private const int MaxFilesPerPick = 20;
+
+    private IReadOnlyList<Attachment> _stored = [];
+    private readonly List<PendingFile> _pending = [];
+    private readonly List<string> _problems = [];
+    private bool _busy;
+
+    private sealed record PendingFile(string FileName, byte[] Content);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _stored = EntryId is { } id ? await Attachments.ListAsync(id) : [];
+    }
+
+    private async Task AddFilesAsync(InputFileChangeEventArgs e)
+    {
+        _problems.Clear();
+        if (e.FileCount > MaxFilesPerPick)
+        {
+            _problems.Add($"Pick at most {MaxFilesPerPick} files at once.");
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            foreach (var file in e.GetMultipleFiles(MaxFilesPerPick))
+            {
+                if (AttachmentTypes.Problem(file.Name, file.Size) is { } problem)
+                {
+                    _problems.Add(problem);
+                    continue;
+                }
+
+                try
+                {
+                    await using var content = file.OpenReadStream(AttachmentTypes.MaxSizeBytes);
+                    if (EntryId is { } id)
+                    {
+                        await Attachments.AddAsync(id, file.Name, file.Size, content);
+                    }
+                    else
+                    {
+                        var buffer = new MemoryStream();
+                        await content.CopyToAsync(buffer);
+                        _pending.Add(new PendingFile(file.Name, buffer.ToArray()));
+                    }
+                }
+                catch (Exception ex) when (ex is System.ComponentModel.DataAnnotations.ValidationException or IOException)
+                {
+                    _problems.Add($"{file.Name} couldn't be attached: {ex.Message}");
+                }
+            }
+
+            if (EntryId is { } entryId)
+            {
+                _stored = await Attachments.ListAsync(entryId);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RemoveAsync(Attachment attachment)
+    {
+        await Attachments.RemoveAsync(attachment.Id);
+        _stored = await Attachments.ListAsync(attachment.EntryId);
+    }
+
+    /// <summary>Attaches the files picked on the new-entry form to the entry that was just created.</summary>
+    public async Task SavePendingAsync(int entryId)
+    {
+        foreach (var file in _pending)
+        {
+            await Attachments.AddAsync(entryId, file.FileName, file.Content.Length, new MemoryStream(file.Content));
+        }
+
+        _pending.Clear();
+    }
+
+    private static string KindLabel(string fileName) =>
+        AttachmentTypes.TryGetContentType(fileName, out var type) && type == AttachmentTypes.Pdf ? "PDF"
+        : Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant();
+}
