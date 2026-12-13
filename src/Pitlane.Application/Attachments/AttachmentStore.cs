@@ -32,7 +32,7 @@ public sealed class AttachmentStore(string rootDirectory)
                 written += read;
                 if (written > maxBytes)
                 {
-                    throw new ValidationException("The file is larger than 20 MB. Choose a smaller file.");
+                    throw new ValidationException(AttachmentTypes.TooLarge("The file", maxBytes));
                 }
 
                 await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);

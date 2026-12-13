@@ -11,10 +11,7 @@ public sealed class CarTotalsService(IDbContextFactory<PitlaneDbContext> dbFacto
     public async Task<CarTotals> GetAsync(int carId, int year, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var entries = await db.Set<Entry>().AsNoTracking()
-            .Where(e => e.CarId == carId)
-            .ToListAsync(cancellationToken);
-        return Compute(carId, year, entries);
+        return Compute(carId, year, await CarEntries.EntriesOfAsync(db, carId, cancellationToken));
     }
 
     /// <summary>Totals for every car, archived ones included, keyed by car id.</summary>

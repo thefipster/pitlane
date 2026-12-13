@@ -10,7 +10,7 @@ public sealed class AttachmentService(IDbContextFactory<PitlaneDbContext> dbFact
 {
     /// <summary>Stores a file and attaches it to the entry.</summary>
     /// <param name="sizeBytes">The size the client reported; the content is checked against the limit as well.</param>
-    /// <exception cref="ValidationException">Not a PDF, JPEG, PNG, WebP or HEIC file, or larger than 20 MB.</exception>
+    /// <exception cref="ValidationException">Not a PDF, JPEG, PNG, WebP or HEIC file, or larger than <see cref="AttachmentTypes.MaxSizeBytes"/>.</exception>
     /// <exception cref="EntryNotFoundException">There is no entry with this id.</exception>
     public async Task<Attachment> AddAsync(int entryId, string fileName, long sizeBytes, Stream content, CancellationToken cancellationToken = default)
     {
