@@ -1,7 +1,12 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>All cars · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">All cars</SectionContent>
 
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+<div class="page-head">
+    <div>
+        <h1 class="page-heading">All cars</h1>
+        <p class="lede">No cars yet. Add your first car to start logging its costs.</p>
+    </div>
+    <a class="btn" href="cars/new">Add car</a>
+</div>

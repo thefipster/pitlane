@@ -1,0 +1,49 @@
+@page "/design-check"
+@inject PitlaneFormatter Format
+
+@* Reference page for the design system: themed MudBlazor inputs, pill buttons and formatting. Not linked from the navigation. *@
+
+<PageTitle>Design check · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">Design check</SectionContent>
+
+<div class="page-head">
+    <div>
+        <h1 class="page-heading">Design check</h1>
+        <p class="lede">Themed MudBlazor inputs, pill buttons and number formatting for @Format.CurrencySymbol.</p>
+    </div>
+</div>
+
+<div class="design-check">
+    <div class="board-input">
+        @* MudNumericField defaults to the invariant culture; pass Format.Culture so it reads and shows 1234,56. *@
+        <MudNumericField T="decimal?" @bind-Value="_amount" Culture="Format.Culture" Label="Amount" Adornment="Adornment.End" AdornmentText="@Format.CurrencySymbol" HideSpinButtons="true" />
+    </div>
+    <MudTextField T="string" @bind-Value="_title" Label="Title" />
+    <MudDatePicker @bind-Date="_date" Label="Date" />
+    <MudSelect T="string" @bind-Value="_category" Label="Category">
+        <MudSelectItem Value="@("Fuel / Charging")" />
+        <MudSelectItem Value="@("Repair")" />
+        <MudSelectItem Value="@("Inspection")" />
+    </MudSelect>
+    <MudSwitch @bind-Value="_fullTank" Label="Full tank" Color="Color.Primary" />
+
+    <div class="design-check-buttons">
+        <button type="button" class="btn">Save entry</button>
+        <button type="button" class="btn secondary">Cancel</button>
+    </div>
+
+    <dl class="design-check-formats">
+        <dt>Money</dt><dd>@Format.Money(_amount ?? 0)</dd>
+        <dt>Date</dt><dd>@(_date is { } d ? Format.Date(DateOnly.FromDateTime(d)) : "–")</dd>
+        <dt>Odometer</dt><dd>@Format.Km(87412)</dd>
+        <dt>Month</dt><dd>@(_date is { } m ? Format.MonthName(m.Month) : "–")</dd>
+    </dl>
+</div>
+
+@code {
+    private decimal? _amount = 1234.56m;
+    private string? _title = "Full tank";
+    private DateTime? _date = DateTime.Today;
+    private string? _category = "Fuel / Charging";
+    private bool _fullTank = true;
+}

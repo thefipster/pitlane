@@ -1,0 +1,16 @@
+.design-check { display: flex; flex-direction: column; gap: 20px; max-width: 640px; }
+
+.design-check-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.design-check-formats {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+}
+
+.design-check-formats dt { color: var(--muted); }
+
+.design-check-formats dd { margin: 0; font-family: var(--board); font-weight: 800; font-size: 28px; line-height: 1; }
