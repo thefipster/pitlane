@@ -85,5 +85,6 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
         entry.Amount = input.Amount!.Value;
         entry.Odometer = input.Odometer;
         entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        entry.NextDueDate = entry.Category == EntryCategory.Inspection ? input.NextDueDate : null;
     }
 }

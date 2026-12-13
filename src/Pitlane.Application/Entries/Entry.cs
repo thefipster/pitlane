@@ -25,4 +25,7 @@ public class Entry
     public int? Odometer { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>When the next inspection is due. Only set on <see cref="EntryCategory.Inspection"/> entries.</summary>
+    public DateOnly? NextDueDate { get; set; }
 }
