@@ -41,7 +41,7 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
     /// <summary>Adds the follow-up display data: "follow-up of …", root summaries and the thread trace.</summary>
     private static List<TimelineRow> WithThreads(List<TimelineRow> rows, List<Entry> entries)
     {
-        var titles = entries.ToDictionary(e => e.Id, e => e.Title);
+        var titles = entries.ToDictionary(e => e.Id, e => e.DisplayTitle);
         var index = rows.Select((r, i) => (r.Entry.Id, i)).ToDictionary(x => x.Id, x => x.i);
         var threads = EntryThreads.All(entries);
 

@@ -70,18 +70,37 @@ public sealed class EntryServiceTests : IAsyncLifetime
     {
         { "no date", new EntryInput { Category = EntryCategory.Tax, Title = "Vehicle tax", Amount = 140m } },
         { "no category", new EntryInput { Date = new DateOnly(2026, 4, 1), Title = "Vehicle tax", Amount = 140m } },
-        { "no title", new EntryInput { Date = new DateOnly(2026, 4, 1), Category = EntryCategory.Tax, Amount = 140m } },
-        { "blank title", new EntryInput { Date = new DateOnly(2026, 4, 1), Category = EntryCategory.Tax, Title = "  ", Amount = 140m } },
         { "no amount", new EntryInput { Date = new DateOnly(2026, 4, 1), Category = EntryCategory.Tax, Title = "Vehicle tax" } },
     };
 
     [Theory]
     [MemberData(nameof(IncompleteInputs))]
-    public async Task Entries_without_date_category_title_or_amount_are_rejected(string _, EntryInput input)
+    public async Task Entries_without_date_category_or_amount_are_rejected(string _, EntryInput input)
     {
         await Assert.ThrowsAsync<ValidationException>(() => _entries.AddAsync(_golf, input));
 
         Assert.Empty((await _timeline.GetAsync(_golf)).Entries);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task An_entry_without_a_title_is_saved_untitled(string? title)
+    {
+        var id = await _entries.AddAsync(_golf, Input(category: EntryCategory.Tax, title: title, amount: 140m));
+
+        Assert.Null((await _entries.GetAsync(id))?.Title);
+    }
+
+    [Fact]
+    public async Task Clearing_the_title_of_an_entry_leaves_it_untitled()
+    {
+        var id = await _entries.AddAsync(_golf, Input(title: "Full tank"));
+
+        await _entries.UpdateAsync(id, Input(title: " "));
+
+        Assert.Null((await _entries.GetAsync(id))?.Title);
     }
 
     [Theory]
@@ -123,9 +142,15 @@ public sealed class EntryServiceTests : IAsyncLifetime
     {
         var id = await _entries.AddAsync(_golf, Input(title: "Full tank"));
 
-        await Assert.ThrowsAsync<ValidationException>(() => _entries.UpdateAsync(id, Input(title: "")));
+        await Assert.ThrowsAsync<ValidationException>(() => _entries.UpdateAsync(id, Input(title: "Half tank", amount: null)));
 
         Assert.Equal("Full tank", (await _entries.GetAsync(id))?.Title);
+    }
+
+    [Fact]
+    public async Task Titles_longer_than_200_characters_are_rejected()
+    {
+        await Assert.ThrowsAsync<ValidationException>(() => _entries.AddAsync(_golf, Input(title: new string('x', 201))));
     }
 
     [Fact]

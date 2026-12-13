@@ -25,7 +25,7 @@ else if (_car is not null && _thread is not null)
         <div>
             <h1 class="page-heading">Thread</h1>
             <p class="lede">
-                @_thread.Root.Entry.Title, for @_car.Name.
+                @_thread.Root.Entry.DisplayTitle, for @_car.Name.
                 @(_thread.Count == 1 ? "1 entry" : $"{_thread.Count} entries"),
                 <b class="thread-total @(_thread.Total < 0 ? "credit" : null)">@Format.Money(_thread.Total)</b> in total.
             </p>
@@ -39,7 +39,7 @@ else if (_car is not null && _thread is not null)
             <li class="thread-node @(node.Entry.Id == EntryId ? "current" : null)" style="--depth: @node.Depth; --c: @CategoryStyle.ColorVar(node.Entry.Category)">
                 <a href="@($"cars/{CarId}/entries/{node.Entry.Id}/edit")">
                     <span class="thread-date">@Format.Date(node.Entry.Date)</span>
-                    <span class="thread-title">@node.Entry.Title</span>
+                    <span class="thread-title">@node.Entry.DisplayTitle</span>
                     <span class="thread-amount @(node.Entry.Amount < 0 ? "credit" : null)">@Format.Money(node.Entry.Amount)</span>
                     <span class="thread-category">@node.Entry.Category.DisplayName()@(node.Entry.Odometer is { } km ? $", {Format.Km(km)}" : null)</span>
                 </a>

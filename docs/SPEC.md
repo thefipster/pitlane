@@ -46,7 +46,7 @@ Pitlane is a self-hosted web app for tracking what your cars cost. It records ev
 | CarId | int | yes | |
 | Date | date | **yes** | Date only, no time of day |
 | Category | enum | **yes** | See below |
-| Title | string | **yes** | Short description, e.g. "TÜV main inspection" |
+| Title | string | no | Short description, e.g. "TÜV main inspection"; max. 200 characters. Empty or whitespace-only is saved as no title. Untitled entries show the category name wherever a title is shown (computed for display, never stored) |
 | Amount | decimal | **yes** | `0` allowed; negative allowed (refunds, payouts) |
 | Odometer | int (km) | no | |
 | Notes | text | no | |
@@ -140,7 +140,7 @@ Statistics with insufficient data show a short explanation instead of a value.
 
 - One CSV export covering all cars.
 - Semicolon-separated, UTF-8 with BOM, ISO dates (`yyyy-MM-dd`), decimal point.
-- Columns: `car; date; category; title; amount; odometer; quantity; full_tank; next_due; follows_entry_id; notes; attachments` (attachment original file names, `|`-separated). Also include `entry_id` as first column so `follows_entry_id` is meaningful.
+- Columns: `car; date; category; title; amount; odometer; quantity; full_tank; next_due; follows_entry_id; notes; attachments` (attachment original file names, `|`-separated). Also include `entry_id` as first column so `follows_entry_id` is meaningful. `title` is empty for an untitled entry (no category-name fallback).
 - Full backup = copying the `/data` directory.
 
 ## 4. Settings & conventions

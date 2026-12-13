@@ -24,7 +24,7 @@ public sealed record TimelineRow(Entry Entry)
 
     /// <summary>The car's unit for <see cref="Entries.Entry.Quantity"/>: litres or kWh.</summary>
     public QuantityUnit QuantityUnit { get; init; }
-    /// <summary>Title of the entry this one follows up on ("follow-up of …"), if any.</summary>
+    /// <summary>Display title of the entry this one follows up on ("follow-up of …"), if any; its category name when untitled.</summary>
     public string? FollowsTitle { get; init; }
 
     /// <summary>Set on the root row of a thread of two or more entries: "Thread of N entries, … in total".</summary>
