@@ -54,10 +54,18 @@
 
 .car-head-facts b { color: var(--text); font-weight: 600; }
 
+.car-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 26px 0 0;
+}
+
 .tabs {
     display: flex;
     gap: 6px;
-    margin: 26px 0 0;
     padding: 4px;
     width: max-content;
     max-width: 100%;
@@ -80,6 +88,8 @@
 
 .tabs ::deep a.active { background: var(--raise); color: var(--text); }
 
+/* On a phone the car page's sticky Add entry button takes over. */
 @media (max-width: 720px) {
     .car-head-name { font-size: 60px; }
+    .car-add { display: none; }
 }

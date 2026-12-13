@@ -18,7 +18,7 @@ else if (_car is not null)
     <div class="car-tab">
         @ChildContent(_car)
     </div>
-    @* Phone: the persistent quick-entry button (DESIGN.md "Shell"); desktop uses the timeline's tools bar. *@
+    @* Phone: the persistent quick-entry button (DESIGN.md "Shell"); desktop uses the header's button. *@
     <a class="btn add-fab" href="@($"cars/{_car.Id}/entries/new")">Add entry</a>
 }
 
