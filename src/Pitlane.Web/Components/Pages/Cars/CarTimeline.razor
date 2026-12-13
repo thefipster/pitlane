@@ -1,0 +1,9 @@
+@page "/cars/{Id:int}"
+
+<CarPage CarId="Id">
+    <p class="lede">No entries yet. The timeline of fuel, repairs and other costs appears here.</p>
+</CarPage>
+
+@code {
+    [Parameter] public int Id { get; set; }
+}

@@ -1,0 +1,21 @@
+.car-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 12px 28px;
+    margin: 0;
+    max-width: 720px;
+}
+
+.car-details dt { color: var(--muted); font-size: 15px; }
+
+.car-details dd { margin: 0; overflow-wrap: anywhere; }
+
+.car-details-notes { white-space: pre-line; }
+
+.car-details-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+@media (max-width: 720px) {
+    .car-details { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+
+    .car-details dd { margin-bottom: 12px; }
+}

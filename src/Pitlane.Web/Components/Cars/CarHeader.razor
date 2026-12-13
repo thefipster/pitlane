@@ -1,0 +1,26 @@
+@* Car page header: name, facts line and the Timeline / Statistics / Details tabs. *@
+<SectionContent SectionName="@MainLayout.TopBarTitle">@Car.Name</SectionContent>
+
+<header class="car-head">
+    <h1 class="car-head-name">@Car.Name</h1>
+    <div class="car-head-facts">
+        @foreach (var fact in CarDescription.Facts(Car))
+        {
+            <span>@fact</span>
+        }
+        @if (Car.IsArchived)
+        {
+            <span><b>Archived</b></span>
+        }
+    </div>
+</header>
+
+<nav class="tabs" aria-label="Car">
+    <NavLink href="@($"cars/{Car.Id}")" Match="NavLinkMatch.All">Timeline</NavLink>
+    <NavLink href="@($"cars/{Car.Id}/statistics")" Match="NavLinkMatch.All">Statistics</NavLink>
+    <NavLink href="@($"cars/{Car.Id}/details")" Match="NavLinkMatch.All">Details</NavLink>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public Car Car { get; set; } = null!;
+}

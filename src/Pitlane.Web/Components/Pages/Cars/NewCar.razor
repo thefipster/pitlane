@@ -1,0 +1,25 @@
+@page "/cars/new"
+@inject CarService Cars
+@inject NavigationManager Navigation
+
+<PageTitle>Add car · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">Add car</SectionContent>
+
+<div class="page-head">
+    <div>
+        <h1 class="page-heading">Add car</h1>
+        <p class="lede">Only the name is required. Record the purchase price later as a Purchase entry.</p>
+    </div>
+</div>
+
+<CarForm Model="_input" SubmitLabel="Add car" CancelHref="" OnSubmit="CreateAsync" />
+
+@code {
+    private readonly CarInput _input = new();
+
+    private async Task CreateAsync(CarInput input)
+    {
+        var id = await Cars.CreateAsync(input);
+        Navigation.NavigateTo($"cars/{id}");
+    }
+}
