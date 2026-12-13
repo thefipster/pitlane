@@ -1,0 +1,28 @@
+@inject PitlaneFormatter Format
+
+@* One timeline row: day | spine node in the category colour | body (title, details, amount, category). Opens the entry. *@
+<a class="tl-row" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")" style="--c: @CategoryStyle.ColorVar(Row.Entry.Category)">
+    <span class="tl-day">@Row.Entry.Date.Day.ToString("00", Format.Culture)</span>
+    <span class="tl-spine" aria-hidden="true"></span>
+    <span class="tl-body">
+        <span class="tl-title">@Row.Entry.Title</span>
+        <span class="tl-amount @(Row.IsCredit ? "credit" : null)">@Format.Money(Row.Entry.Amount)</span>
+        <span class="tl-details">@Details</span>
+        <span class="tl-category">@Row.Entry.Category.DisplayName()</span>
+    </span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public TimelineRow Row { get; set; } = null!;
+
+    /// <summary>The secondary line: odometer, then any further details (quantity, follow-up of …).</summary>
+    private string Details => string.Join(", ", DetailParts());
+
+    private IEnumerable<string> DetailParts()
+    {
+        if (Row.Entry.Odometer is { } km)
+        {
+            yield return Format.Km(km);
+        }
+    }
+}

@@ -1,0 +1,50 @@
+@page "/cars/{CarId:int}/entries/new"
+@inject CarService Cars
+@inject EntryService Entries
+@inject NavigationManager Navigation
+
+<PageTitle>Add entry · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Add entry")</SectionContent>
+
+@if (_loaded && _car is null)
+{
+    <CarMissing />
+}
+else if (_car is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Add entry</h1>
+            <p class="lede">For @_car.Name</p>
+        </div>
+    </div>
+
+    <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync" />
+}
+
+@code {
+    [Parameter] public int CarId { get; set; }
+
+    private Car? _car;
+    private bool _loaded;
+    private EntryInput _input = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        _input = NewEntryDefaults();
+        _loaded = true;
+    }
+
+    /// <summary>What a new entry starts with.</summary>
+    private static EntryInput NewEntryDefaults() => new()
+    {
+        Date = DateOnly.FromDateTime(DateTime.Today),
+    };
+
+    private async Task CreateAsync(EntryInput input)
+    {
+        await Entries.AddAsync(CarId, input);
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+}

@@ -1,3 +1,5 @@
+@inject PitlaneFormatter Format
+
 @* Car page header: name, facts line and the Timeline / Statistics / Details tabs. *@
 <SectionContent SectionName="@MainLayout.TopBarTitle">@Car.Name</SectionContent>
 
@@ -7,6 +9,10 @@
         @foreach (var fact in CarDescription.Facts(Car))
         {
             <span>@fact</span>
+        }
+        @if (Totals?.LatestOdometer is { } km)
+        {
+            <span><b>@Format.Km(km)</b></span>
         }
         @if (Car.IsArchived)
         {
@@ -23,4 +29,7 @@
 
 @code {
     [Parameter, EditorRequired] public Car Car { get; set; } = null!;
+
+    /// <summary>The car's cost figures; the latest odometer is shown in bold in the facts line.</summary>
+    [Parameter] public CarTotals? Totals { get; set; }
 }
