@@ -17,8 +17,10 @@
 
 .receipt-tile > a { display: block; width: 100%; height: 100%; }
 
-.receipt-kind {
+.receipt-tile > .receipt-kind {
     display: grid;
+    width: 100%;
+    padding-bottom: 16px;
     place-items: center;
     height: 100%;
     color: #23222B;
