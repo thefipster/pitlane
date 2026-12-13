@@ -134,5 +134,9 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
         entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
         entry.FollowsEntryId = input.FollowsEntryId;
         entry.NextDueDate = entry.Category == EntryCategory.Inspection ? input.NextDueDate : null;
+
+        var isFuel = entry.Category == EntryCategory.FuelCharging;
+        entry.Quantity = isFuel ? input.Quantity : null;
+        entry.IsFullTank = isFuel ? input.IsFullTank : null;
     }
 }

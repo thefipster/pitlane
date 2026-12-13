@@ -37,6 +37,16 @@
             yield return Format.Km(km);
         }
 
+        if (Row.Entry.Quantity is { } quantity)
+        {
+            yield return $"{Format.Number(quantity, 2)} {Row.QuantityUnit.Symbol()}";
+        }
+
+        if (Row.Entry.IsFullTank == false)
+        {
+            yield return "partial";
+        }
+
         if (Row.FollowsTitle is { } followed)
         {
             yield return $"follow-up of {followed}";

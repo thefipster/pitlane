@@ -26,6 +26,11 @@ public class Entry
 
     public string? Notes { get; set; }
 
+    /// <summary>Litres or kWh (see <see cref="QuantityUnit"/>). Fuel / Charging only; <c>null</c> for other categories.</summary>
+    public decimal? Quantity { get; set; }
+
+    /// <summary>Whether the tank (or battery) was filled up. Fuel / Charging only; <c>null</c> for other categories.</summary>
+    public bool? IsFullTank { get; set; }
     /// <summary>The earlier entry of the same car this one follows up on (SPEC §2.3), if any.</summary>
     public int? FollowsEntryId { get; set; }
 

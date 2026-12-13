@@ -26,6 +26,12 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>Litres or kWh. Only kept for Fuel / Charging entries.</summary>
+    [Range(0d, double.MaxValue, ErrorMessage = "The quantity can't be negative.")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>Whether the tank was filled up; on by default. Only kept for Fuel / Charging entries.</summary>
+    public bool IsFullTank { get; set; } = true;
     /// <summary>The entry this one follows up on: same car, any date, no cycles (SPEC §2.3).</summary>
     public int? FollowsEntryId { get; set; }
 
@@ -41,6 +47,8 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        Quantity = entry.Quantity,
+        IsFullTank = entry.IsFullTank ?? true,
         FollowsEntryId = entry.FollowsEntryId,
         NextDueDate = entry.NextDueDate,
     };

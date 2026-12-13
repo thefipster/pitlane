@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pitlane.Application.Attachments;
+using Pitlane.Application.Cars;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application.Entries;
@@ -21,6 +22,8 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
         }
 
         var entries = await query.ToListAsync(cancellationToken);
+        var fuelType = await db.Set<Car>().Where(c => c.Id == carId).Select(c => c.FuelType).FirstOrDefaultAsync(cancellationToken);
+        var quantityUnit = fuelType.QuantityUnit();
         var attachmentCounts = await db.Set<Attachment>()
             .Where(a => a.Entry!.CarId == carId)
             .GroupBy(a => a.EntryId)
@@ -31,7 +34,7 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
         var rows = entries
             .OrderByDescending(e => e.Date)
             .ThenByDescending(e => e.Id)
-            .Select(e => new TimelineRow(e) { AttachmentCount = attachmentCounts.GetValueOrDefault(e.Id) })
+            .Select(e => new TimelineRow(e) { QuantityUnit = quantityUnit, AttachmentCount = attachmentCounts.GetValueOrDefault(e.Id) })
             .ToList();
 
         return Build(WithThreads(rows, entries));

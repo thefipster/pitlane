@@ -10,3 +10,8 @@
 .tl-filter {
     flex: 0 1 220px;
 }
+
+/* On a phone the car page's sticky Add entry button takes over. */
+@media (max-width: 720px) {
+    .tl-add { display: none; }
+}

@@ -130,6 +130,9 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.Property<int?>("FollowsEntryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("IsFullTank")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly?>("NextDueDate")
                         .HasColumnType("TEXT");
 
@@ -138,6 +141,9 @@ namespace Pitlane.Application.Persistence.Migrations
 
                     b.Property<int?>("Odometer")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()
