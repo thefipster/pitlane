@@ -41,7 +41,7 @@
                     }
                     @if (_totals.GetValueOrDefault(car.Id) is { } totals)
                     {
-                        <CarRowFigures Totals="totals" ShowOdometer="!car.IsArchived" />
+                        <CarRowFigures Totals="totals" />
                     }
                 </div>
                 @if (car.IsArchived)
