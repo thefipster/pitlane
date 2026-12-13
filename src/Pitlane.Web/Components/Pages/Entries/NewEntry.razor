@@ -25,6 +25,9 @@ else if (_car is not null)
 @code {
     [Parameter] public int CarId { get; set; }
 
+    /// <summary>Id of the entry to duplicate (SPEC "Duplicate entry"); nothing is saved until the form is.</summary>
+    [SupplyParameterFromQuery(Name = "duplicate")] public int? DuplicateId { get; set; }
+
     private Car? _car;
     private bool _loaded;
     private EntryInput _input = new();
@@ -32,15 +35,21 @@ else if (_car is not null)
     protected override async Task OnParametersSetAsync()
     {
         _car = await Cars.GetAsync(CarId);
-        _input = NewEntryDefaults();
+        _input = await NewEntryDefaultsAsync();
         _loaded = true;
     }
 
-    /// <summary>What a new entry starts with.</summary>
-    private static EntryInput NewEntryDefaults() => new()
+    /// <summary>What a new entry starts with: a copy of the duplicated entry, else just today's date.</summary>
+    private async Task<EntryInput> NewEntryDefaultsAsync()
     {
-        Date = DateOnly.FromDateTime(DateTime.Today),
-    };
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (DuplicateId is { } id && await Entries.GetAsync(id) is { } source && source.CarId == CarId)
+        {
+            return EntryInput.DuplicateOf(source, today);
+        }
+
+        return new EntryInput { Date = today };
+    }
 
     private async Task CreateAsync(EntryInput input)
     {

@@ -40,4 +40,16 @@ public sealed class EntryInput
         Notes = entry.Notes,
         NextDueDate = entry.NextDueDate,
     };
+
+    /// <summary>
+    /// Pre-fills a new entry from <paramref name="entry"/> (SPEC "Duplicate entry"): every field is copied
+    /// except the date, which becomes <paramref name="today"/>. The follow-up link and attachments are not
+    /// copied; clear them here when they become entry fields.
+    /// </summary>
+    public static EntryInput DuplicateOf(Entry entry, DateOnly today)
+    {
+        var input = From(entry);
+        input.Date = today;
+        return input;
+    }
 }
