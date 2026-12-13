@@ -1,0 +1,13 @@
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+
+.grid { stroke: var(--rule); stroke-width: 1; }
+
+text { font-family: var(--text-font); font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+
+.area { fill: var(--c-fuel); opacity: .12; }
+
+.line { fill: none; stroke: var(--c-fuel); stroke-width: 2; stroke-linejoin: round; }
+
+.hit { fill: transparent; }
+
+.hit:hover { fill: var(--c-fuel); }

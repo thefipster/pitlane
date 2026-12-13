@@ -1,0 +1,40 @@
+@using Pitlane.Web.Export
+@implements IDisposable
+@inject CarService Cars
+
+@* Navigation links shared by the desktop side rail and the phone top-bar menu. *@
+<nav class="rail-nav" aria-label="Main">
+    @foreach (var car in _cars)
+    {
+        <NavLink class="rail-link" href="@($"cars/{car.Id}")" Match="NavLinkMatch.Prefix">
+            <span>@car.Name</span>
+            @if (!string.IsNullOrWhiteSpace(car.LicensePlate))
+            {
+                <small>@car.LicensePlate</small>
+            }
+        </NavLink>
+    }
+    <NavLink class="rail-link" href="cars/new">Add car</NavLink>
+    <div class="rail-sep" role="separator"></div>
+    <NavLink class="rail-link" href="" Match="NavLinkMatch.All">All cars</NavLink>
+    @* A plain download link: the download attribute keeps the Blazor router from treating it as a page. *@
+    <a class="rail-link" href="@CsvExportEndpoints.Url" download>Export CSV</a>
+</nav>
+
+@code {
+    private IReadOnlyList<Car> _cars = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Cars.Changed += OnCarsChanged;
+        _cars = await Cars.ListAsync(includeArchived: false);
+    }
+
+    private void OnCarsChanged() => _ = InvokeAsync(async () =>
+    {
+        _cars = await Cars.ListAsync(includeArchived: false);
+        StateHasChanged();
+    });
+
+    public void Dispose() => Cars.Changed -= OnCarsChanged;
+}

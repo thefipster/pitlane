@@ -1,0 +1,32 @@
+@inject PitlaneFormatter Format
+
+@* A home row's 12-bar strip of this year's spend per month, current month in --trace. *@
+<div class="month-strip">
+    <div class="strip" role="img" aria-label="@($"{Year} spend per month")">
+        @for (var month = 1; month <= 12; month++)
+        {
+            var value = Months[month - 1];
+            <span class="@(month == CurrentMonth ? "now" : null)"
+                  title="@($"{Format.MonthShortName(month)}: {Format.Money(value)}")"
+                  style="height:@HomeOverview.BarHeightPercent(value, Max).ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+        }
+    </div>
+    <div class="strip-x" aria-hidden="true">
+        @for (var month = 1; month <= 12; month++)
+        {
+            <span>@Format.MonthShortName(month)[..1]</span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Twelve monthly amounts, January first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<decimal> Months { get; set; } = null!;
+
+    /// <summary>Shared scale so rows compare: the largest month across cars.</summary>
+    [Parameter, EditorRequired] public decimal Max { get; set; }
+
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    [Parameter, EditorRequired] public int CurrentMonth { get; set; }
+}

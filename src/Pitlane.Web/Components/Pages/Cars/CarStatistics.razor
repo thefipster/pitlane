@@ -1,0 +1,190 @@
+@page "/cars/{Id:int}/statistics"
+@implements IDisposable
+@using Stats = Pitlane.Application.Entries.CarStatistics
+@inject CarStatisticsService StatisticsQuery
+@inject CarChartsService ChartsQuery
+@inject EntryService Entries
+@inject PitlaneFormatter Format
+
+<CarPage CarId="Id">
+    @if (_stats is { } s)
+    {
+        <div class="stats-top">
+            @if (_charts is { } c)
+            {
+                <div class="stats-disc">
+                    @if (c.YearDisc.Value is { } disc)
+                    {
+                        <YearDiscChart Disc="disc" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@c.YearDisc.Unavailable</p>
+                    }
+                </div>
+            }
+            <div class="kpis">
+                <div class="kpi big">
+                    <b>@Format.Money(s.TotalCost)</b>
+                    <span>@TotalNote(s)</span>
+                </div>
+
+                <div class="kpi">
+                    @if (s.RunningCostPerMonth.Value is { } running)
+                    {
+                        <b>@Format.Money(running.PerMonth)</b>
+                        <span>Running cost per month, without purchase, over @Months(running.Months)</span>
+                    }
+                    else
+                    {
+                        <p class="kpi-why">@s.RunningCostPerMonth.Unavailable</p>
+                        <span>Running cost per month</span>
+                    }
+                </div>
+
+                <div class="kpi">
+                    @if (s.CostPerKm.Value is { } perKm)
+                    {
+                        <b>@Format.Money(perKm.PerKm)<small> /km</small></b>
+                        <span>@(s.SalePrice is null ? "Cost" : "Net cost") per km over @Format.Km(perKm.Distance) driven</span>
+                    }
+                    else
+                    {
+                        <p class="kpi-why">@s.CostPerKm.Unavailable</p>
+                        <span>Cost per km</span>
+                    }
+                </div>
+
+                <div class="kpi">
+                    @if (s.AverageConsumption.Value is { } consumption)
+                    {
+                        <b>@Format.Number(consumption.Per100Km, 1)<small>@($" {s.Unit.Symbol()}/100 km")</small></b>
+                        <span>Average between full fills, over @Format.Km(consumption.Distance)</span>
+                    }
+                    else
+                    {
+                        <p class="kpi-why">@s.AverageConsumption.Unavailable</p>
+                        <span>Average consumption</span>
+                    }
+                </div>
+
+                <div class="kpi">
+                    @if (s.LastFuelPrice.Value is { } price)
+                    {
+                        <b>@Format.Money(price.PerUnit)<small>@($" /{s.Unit.Symbol()}")</small></b>
+                        <span>Price per @s.Unit.PerName() at the last fill on @Format.Date(price.Date)</span>
+                    }
+                    else
+                    {
+                        <p class="kpi-why">@s.LastFuelPrice.Unavailable</p>
+                        <span>Last fuel price</span>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (_charts is { } charts)
+        {
+            <div class="stats-lower">
+                <section>
+                    <h4>Running costs by category</h4>
+                    @if (charts.RunningCostsByCategory.Value is { } costs)
+                    {
+                        <p>@(costs.Purchase is { } purchase
+                               ? $"Purchase ({Format.Money(purchase)}) left out so the rest stays readable."
+                               : "No purchase logged, so this is everything.")</p>
+                        <CategoryBars Costs="costs" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.RunningCostsByCategory.Unavailable</p>
+                    }
+                </section>
+
+                <section>
+                    <h4>Cost per year</h4>
+                    @if (charts.CostPerYear.Value is { } years)
+                    {
+                        <p>@YearsNote(years)</p>
+                        <CostPerYearChart Years="years" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.CostPerYear.Unavailable</p>
+                    }
+                </section>
+
+                <section>
+                    <h4>Fuel price per @charts.Unit.PerName()</h4>
+                    @if (charts.FuelPriceTrend.Value is { } trend)
+                    {
+                        <p>Each fill since @Format.MonthName(trend.Points[0].Date.Month) @trend.Points[0].Date.Year.</p>
+                        <FuelPriceChart Trend="trend" Unit="charts.Unit" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.FuelPriceTrend.Unavailable</p>
+                    }
+                </section>
+            </div>
+        }
+    }
+</CarPage>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Stats? _stats;
+    private CarCharts? _charts;
+
+    protected override void OnInitialized() => Entries.Changed += OnEntriesChanged;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _stats = await StatisticsQuery.GetAsync(Id);
+        _charts = await ChartsQuery.GetAsync(Id);
+    }
+
+    private void OnEntriesChanged(int carId)
+    {
+        if (carId == Id)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    private string TotalNote(Stats s)
+    {
+        if (s.FirstEntryDate is not { } first)
+        {
+            return "Total cost. No entries yet.";
+        }
+
+        var since = $"Total cost since {Format.MonthName(first.Month)} {first.Year}.";
+        return s.SalePrice is { } sale
+            ? $"{since} Sold for {Format.Money(sale)}, so the net cost is {Format.Money(s.NetCost)}."
+            : $"{since} Not sold, so net cost is the same.";
+    }
+
+    private static string YearsNote(YearCosts years)
+    {
+        var purchase = years.Years.FirstOrDefault(y => y.IncludesPurchase);
+        if (purchase is null)
+        {
+            return $"Each calendar year since {years.Years[0].Year}.";
+        }
+
+        return years.IsBroken(purchase)
+            ? $"{purchase.Year} includes the purchase and is cut short so it doesn't flatten the rest."
+            : $"{purchase.Year} includes the purchase.";
+    }
+
+    private static string Months(int months) => months == 1 ? "1 month" : $"{months} months";
+
+    public void Dispose() => Entries.Changed -= OnEntriesChanged;
+}

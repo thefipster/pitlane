@@ -1,0 +1,55 @@
+@inject PitlaneFormatter Format
+
+@* One timeline row: day | spine node in the category colour | body (title, details, amount, category). Opens the entry. *@
+<div class="tl-row @(Row.Trace.IsMember ? "in-thread" : null)" style="--c: @CategoryStyle.ColorVar(Row.Entry.Category)">
+    <span class="tl-day">@Row.Entry.Date.Day.ToString("00", Format.Culture)</span>
+    <span class="tl-spine" aria-hidden="true"></span>
+    <span class="tl-body">
+        <a class="tl-title" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")">@Row.Entry.Title@if (Row.AttachmentCount > 0)
+            {
+                <span class="tl-attachments" title="@AttachmentsLabel" aria-label="@AttachmentsLabel">@Row.AttachmentCount</span>
+            }</a>
+        <span class="tl-amount @(Row.IsCredit ? "credit" : null)">@Format.Money(Row.Entry.Amount)</span>
+        <span class="tl-details">@Details</span>
+        <span class="tl-category">@Row.Entry.Category.DisplayName()</span>
+        @if (Row.ThreadSummary is { } thread)
+        {
+            <a class="tl-thread-tag" href="@($"cars/{Row.Entry.CarId}/entries/{thread.RootEntryId}/thread")">
+                Thread of @thread.Count entries, @Format.Money(thread.Total) in total
+            </a>
+        }
+        <ThreadTraceMark Trace="Row.Trace" />
+    </span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TimelineRow Row { get; set; } = null!;
+
+    private string AttachmentsLabel => Row.AttachmentCount == 1 ? "1 attachment" : $"{Row.AttachmentCount} attachments";
+
+    /// <summary>The secondary line: odometer, then any further details (quantity, follow-up of …).</summary>
+    private string Details => string.Join(", ", DetailParts());
+
+    private IEnumerable<string> DetailParts()
+    {
+        if (Row.Entry.Odometer is { } km)
+        {
+            yield return Format.Km(km);
+        }
+
+        if (Row.Entry.Quantity is { } quantity)
+        {
+            yield return $"{Format.Number(quantity, 2)} {Row.QuantityUnit.Symbol()}";
+        }
+
+        if (Row.Entry.IsFullTank == false)
+        {
+            yield return "partial";
+        }
+
+        if (Row.FollowsTitle is { } followed)
+        {
+            yield return $"follow-up of {followed}";
+        }
+    }
+}

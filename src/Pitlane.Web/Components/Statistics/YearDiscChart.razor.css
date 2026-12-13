@@ -1,0 +1,21 @@
+.year-disc { width: 100%; height: auto; display: block; }
+
+.grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+
+.grid.dashed { stroke-dasharray: 2 4; }
+
+.sector { fill: var(--faint); }
+
+.sector.current { fill: var(--text); }
+
+.sector.highest { fill: var(--trace); }
+
+text { font-family: var(--text-font); fill: var(--muted); font-variant-numeric: tabular-nums; }
+
+.month { font-size: 12px; }
+
+.year { font: 900 44px var(--board); fill: var(--text); }
+
+.total { font-size: 14px; }
+
+.peak { font-size: 12px; fill: var(--trace); }

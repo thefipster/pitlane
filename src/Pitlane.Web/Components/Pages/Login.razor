@@ -1,0 +1,67 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout BareLayout
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Authorization
+@using Pitlane.Application.Access
+@using Pitlane.Web.Auth
+@inject AccessPassword AccessPassword
+@inject NavigationManager Navigation
+
+<PageTitle>Log in · Pitlane</PageTitle>
+
+<div class="login">
+    <p class="brand login-brand">Pitlane</p>
+    <h1 class="page-heading">Log in</h1>
+
+    <form method="post" @formname="login" @onsubmit="LogInAsync" class="login-form">
+        <AntiforgeryToken />
+        <label class="field-label" for="password">Password</label>
+        <input id="password" name="Password" type="password" class="login-input"
+               autocomplete="current-password" autofocus required
+               aria-invalid="@(_failed ? "true" : null)" aria-describedby="@(_failed ? "login-error" : null)" />
+        @if (_failed)
+        {
+            <p id="login-error" class="login-error" role="alert">Wrong password. Try again.</p>
+        }
+        <button type="submit" class="btn login-submit">Log in</button>
+    </form>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm] private string? Password { get; set; }
+
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private bool _failed;
+
+    protected override void OnInitialized()
+    {
+        if (!AccessPassword.IsRequired)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private async Task LogInAsync()
+    {
+        if (!AccessPassword.Verify(Password))
+        {
+            _failed = true;
+            return;
+        }
+
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "pitlane")], CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties { IsPersistent = true });
+
+        Navigation.NavigateTo(PasswordAuthentication.SafeReturnUrl(ReturnUrl));
+    }
+}

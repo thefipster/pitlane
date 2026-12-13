@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/node_modules/
+.git/
+.github/
+.claude/
+.codegraph/
+docs/
+tests/
+*.db
+*.db-shm
+*.db-wal
+data/

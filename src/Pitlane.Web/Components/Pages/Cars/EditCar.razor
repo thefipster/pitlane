@@ -1,0 +1,42 @@
+@page "/cars/{Id:int}/edit"
+@inject CarService Cars
+@inject NavigationManager Navigation
+
+<PageTitle>Edit @(_car?.Name ?? "car") · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Car")</SectionContent>
+
+@if (_loaded && _car is null)
+{
+    <CarMissing />
+}
+else if (_car is not null && _input is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Edit @_car.Name</h1>
+        </div>
+    </div>
+
+    <CarForm Model="_input" SubmitLabel="Save car" CancelHref="@($"cars/{Id}/details")" OnSubmit="SaveAsync" />
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Car? _car;
+    private CarInput? _input;
+    private bool _loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(Id);
+        _input = _car is null ? null : CarInput.From(_car);
+        _loaded = true;
+    }
+
+    private async Task SaveAsync(CarInput input)
+    {
+        await Cars.UpdateAsync(Id, input);
+        Navigation.NavigateTo($"cars/{Id}/details");
+    }
+}

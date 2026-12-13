@@ -1,0 +1,43 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="PitlaneTheme.Theme" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="app">
+    <aside class="rail">
+        <a class="brand" href="">Pitlane</a>
+        <RailNav />
+    </aside>
+
+    <div class="app-body">
+        <header class="top">
+            <a class="brand" href="">Pitlane</a>
+            <details class="top-menu">
+                <summary>
+                    <SectionOutlet SectionName="@TopBarTitle" />
+                    <span class="visually-hidden">, open menu</span>
+                </summary>
+                <div class="top-menu-panel">
+                    <RailNav />
+                </div>
+            </details>
+        </header>
+
+        <main class="main">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    /// <summary>Section a page fills (via <c>SectionContent</c>) with its label for the phone top bar, e.g. the current car.</summary>
+    public const string TopBarTitle = "top-bar-title";
+}

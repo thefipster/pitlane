@@ -1,0 +1,32 @@
+@inject PitlaneFormatter Format
+
+@* The timeline (DESIGN.md "Timeline"): watermark year, month heading with month total, then one row per entry. *@
+<div class="tl">
+    @foreach (var year in Timeline.Years)
+    {
+        <section class="tl-year" aria-label="@year.Year">
+            <div class="tl-watermark @(TracedFrom(year.Months[0].Rows) ? "traced" : null)" aria-hidden="true">@year.Year</div>
+            @foreach (var month in year.Months)
+            {
+                <div class="tl-month">
+                    <h3 class="tl-month-head @(TracedFrom(month.Rows) ? "traced" : null)">
+                        <b>@Format.MonthName(month.Month)</b>
+                        <span class="visually-hidden">@month.Year</span>
+                        <span class="@(month.Total < 0 ? "credit" : null)">@Format.Money(month.Total)</span>
+                    </h3>
+                    @foreach (var row in month.Rows)
+                    {
+                        <TimelineEntryRow @key="row.Entry.Id" Row="row" />
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Timeline Timeline { get; set; } = null!;
+
+    /// <summary>A thread trace runs from the rows above into these rows, so it continues through the heading.</summary>
+    private static bool TracedFrom(IReadOnlyList<TimelineRow> rows) => rows.Count > 0 && rows[0].Trace.LineAbove;
+}

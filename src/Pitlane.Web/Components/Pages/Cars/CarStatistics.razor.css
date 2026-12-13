@@ -1,0 +1,79 @@
+/* Top of the Statistics tab: year disc (#14) on the left, KPI list on the right (DESIGN.md "Statistics"). */
+.stats-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+}
+
+.stats-top:has(> .stats-disc) { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 30px;
+    max-width: 820px;
+}
+
+.kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.kpi.big { grid-column: 1 / -1; }
+
+.kpi b {
+    font-family: var(--board);
+    font-weight: 800;
+    font-size: 40px;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.kpi.big b { font-size: 58px; }
+
+.kpi b small { font: 500 15px var(--text-font); color: var(--muted); }
+
+.kpi span { color: var(--muted); font-size: 14px; }
+
+/* Insufficient data: a short sentence in place of the figure (SPEC §3.4). */
+.kpi-why { margin: 0; font-size: 16px; line-height: 1.35; }
+
+@media (max-width: 720px) {
+    .stats-top:has(> .stats-disc) { grid-template-columns: minmax(0, 1fr); }
+
+    .kpis { gap: 20px 18px; }
+
+    .kpi b { font-size: 30px; }
+
+    .kpi.big b { font-size: 46px; }
+}
+
+/* ---------- charts (#14) ---------- */
+.stats-disc { max-width: 420px; width: 100%; }
+
+/* Not enough data: a short sentence instead of the chart (SPEC §3.4). */
+.chart-why { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; max-width: 40ch; }
+
+.stats-lower {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 36px;
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+}
+
+.stats-lower h4 {
+    margin: 0 0 4px;
+    font-family: var(--board);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.stats-lower p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 720px) {
+    .stats-disc { max-width: 340px; margin: 0 auto; }
+
+    .stats-lower { gap: 28px; margin-top: 32px; }
+}

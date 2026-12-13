@@ -1,0 +1,245 @@
+@using System.ComponentModel.DataAnnotations
+@inject PitlaneFormatter Format
+@inject EntryThreadService Threads
+
+@*
+    Add and edit form for an entry (DESIGN.md "Entry form"), in this order:
+    1. pump block (Amount, plus Quantity for Fuel / Charging) and the derived price line
+    2. category pills
+    3. the field grid: Date | Odometer, odometer warning, category-specific fields, Title, linked fields, Notes
+    4. the action bar (sticky at the bottom on a phone), then ExtraActions.
+    New fields go in the field grid as their own block; use class "full" to span both columns.
+*@
+<EditForm EditContext="_editContext" OnValidSubmit="SubmitAsync">
+    <DataAnnotationsValidator />
+    <div class="entry-form">
+
+        @* ---- 1. pump block ---- *@
+        <div class="pump @(IsFuel ? null : "single")">
+            <div class="pump-cell">
+                <MudNumericField T="decimal?" @bind-Value="Model.Amount" For="@(() => Model.Amount)" Label="Amount"
+                                 Culture="Format.Culture" HideSpinButtons="true" Immediate="true" Class="board-input"
+                                 Adornment="Adornment.End" AdornmentText="@Format.CurrencySymbol" InputMode="@(InputMode.@decimal)" />
+            </div>
+            @if (IsFuel)
+            {
+                <div class="pump-cell">
+                    <MudNumericField T="decimal?" @bind-Value="Model.Quantity" For="@(() => Model.Quantity)" Label="Quantity"
+                                     Culture="Format.Culture" HideSpinButtons="true" Immediate="true" Class="board-input"
+                                     Adornment="Adornment.End" AdornmentText="@Checks.Unit.Symbol()" InputMode="@(InputMode.@decimal)" />
+                </div>
+            }
+        </div>
+        @if (IsFuel)
+        {
+            <p class="derived" aria-live="polite">@DerivedLine</p>
+        }
+        else
+        {
+            <p class="derived">Negative for a refund or payout.</p>
+        }
+
+        @* ---- 2. category pills ---- *@
+        <div class="catpick" role="group" aria-label="Category">
+            @foreach (var category in Enum.GetValues<EntryCategory>())
+            {
+                <button type="button" style="--c: @CategoryStyle.ColorVar(category)"
+                        aria-pressed="@(Model.Category == category ? "true" : "false")"
+                        @onclick="() => PickCategory(category)">@category.DisplayName()</button>
+            }
+        </div>
+        <ValidationMessage For="@(() => Model.Category)" class="entry-form-error" />
+
+        @* ---- 3. fields ---- *@
+        <div class="fields">
+            <div>
+                <MudDatePicker @bind-Date="Date" Label="Date" Culture="Format.Culture" Required="true" RequiredError="Pick a date." />
+            </div>
+            <div class="@(OdometerCheck is null ? null : "warn")">
+                <MudNumericField T="int?" @bind-Value="Model.Odometer" For="@(() => Model.Odometer)" Label="Odometer"
+                                 Culture="Format.Culture" HideSpinButtons="true" Immediate="true" InputMode="@(InputMode.numeric)"
+                                 Adornment="Adornment.End" AdornmentText="km" />
+            </div>
+            @if (OdometerCheck is { } warning)
+            {
+                <p class="full warnmsg" role="status">
+                    @Format.Km(Model.Odometer!.Value) is lower than the @Format.Km(warning.EarlierOdometer) logged on
+                    @Format.Date(warning.EarlierDate). Check for a typo; you can still save.
+                </p>
+            }
+
+            @if (IsFuel)
+            {
+                <div class="full switch-row">
+                    <MudSwitch T="bool" @bind-Value="Model.IsFullTank" Label="Full tank" Color="Color.Primary"
+                               LabelPlacement="Placement.Start" />
+                </div>
+            }
+
+            @if (Model.Category == EntryCategory.Inspection)
+            {
+                <div class="full">
+                    <MudDatePicker @bind-Date="NextDueDate" Label="Next due date" Culture="Format.Culture"
+                                   HelperText="When the next inspection is due" />
+                </div>
+            }
+
+            <div class="full">
+                <MudTextField T="string" @bind-Value="Model.Title" For="@(() => Model.Title)" Label="Title" Required="true"
+                              RequiredError="Give the entry a title." HelperText="Short description, e.g. TÜV main inspection" />
+            </div>
+
+            <div class="full">
+                <MudAutocomplete T="Entry" Value="_follows" ValueChanged="SetFollows" SearchFunc="SearchFollowsAsync"
+                                 ToStringFunc="@(e => e is null ? null : Describe(e))" Label="Follows" Clearable="true"
+                                 ResetValueOnEmptyText="true" MaxItems="null" Placeholder="None. Search date, title or amount"
+                                 HelperText="The earlier entry this one follows up on, e.g. the failed inspection before a repair" />
+            </div>
+
+            <div class="full">
+                <MudTextField T="string" @bind-Value="Model.Notes" Label="Notes" Lines="3" Sizing="InputSizing.Auto" />
+            </div>
+
+            @if (Receipts is not null)
+            {
+                <div class="full">@Receipts</div>
+            }
+        </div>
+
+        @if (_error is not null)
+        {
+            <p class="entry-form-error" role="alert">@_error</p>
+        }
+
+        @* ---- 4. actions: sticky at the bottom on a phone ---- *@
+        <div class="entry-form-actions">
+            <a class="btn secondary" href="@CancelHref">Cancel</a>
+            <button type="submit" class="btn" disabled="@_saving">@SubmitLabel</button>
+        </div>
+        @if (ExtraActions is not null)
+        {
+            <div class="entry-form-extra">@ExtraActions</div>
+        }
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public EntryInput Model { get; set; } = null!;
+
+    /// <summary>The car's other entries, for the quantity unit, odometer warning and price line.</summary>
+    [Parameter, EditorRequired] public EntryFormContext Checks { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string SubmitLabel { get; set; } = "Save entry";
+
+    [Parameter, EditorRequired] public string CancelHref { get; set; } = "";
+
+    /// <summary>Saves the entry; a <see cref="ValidationException"/> is shown on the form.</summary>
+    [Parameter, EditorRequired] public Func<EntryInput, Task> OnSubmit { get; set; } = null!;
+
+    /// <summary>The car the entry belongs to; the Follows list offers its entries.</summary>
+    [Parameter, EditorRequired] public int CarId { get; set; }
+
+    /// <summary>The entry being edited, or <c>null</c> for a new one (its own follow-ups are not offered).</summary>
+    [Parameter] public int? EntryId { get; set; }
+
+    /// <summary>The Receipts section (attachments), shown below Notes.</summary>
+    [Parameter] public RenderFragment? Receipts { get; set; }
+
+    /// <summary>More buttons below the action bar, e.g. Delete on the edit page.</summary>
+    [Parameter] public RenderFragment? ExtraActions { get; set; }
+
+    private EditContext _editContext = null!;
+    private string? _error;
+    private bool _saving;
+
+    private bool IsFuel => Model.Category == EntryCategory.FuelCharging;
+
+    private OdometerWarning? OdometerCheck => Checks.CheckOdometer(Model.Date, Model.Odometer);
+
+    private IReadOnlyList<Entry> _candidates = [];
+    private Entry? _follows;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_editContext?.Model != Model)
+        {
+            _editContext = new EditContext(Model);
+        }
+
+        _candidates = await Threads.GetFollowUpCandidatesAsync(CarId, EntryId);
+        _follows = _candidates.FirstOrDefault(e => e.Id == Model.FollowsEntryId);
+    }
+
+    private string Describe(Entry entry) => $"{Format.Date(entry.Date)} · {entry.Title} · {Format.Money(entry.Amount)}";
+
+    private void SetFollows(Entry? entry)
+    {
+        _follows = entry;
+        Model.FollowsEntryId = entry?.Id;
+    }
+
+    private Task<IEnumerable<Entry>> SearchFollowsAsync(string? text, CancellationToken cancellationToken)
+    {
+        var terms = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var matches = _candidates.Where(e => terms.All(t => Describe(e).Contains(t, StringComparison.CurrentCultureIgnoreCase)));
+        return Task.FromResult(matches);
+    }
+
+    private DateTime? Date
+    {
+        get => Model.Date?.ToDateTime(TimeOnly.MinValue);
+        set => Model.Date = value is { } date ? DateOnly.FromDateTime(date) : null;
+    }
+
+    private DateTime? NextDueDate
+    {
+        get => Model.NextDueDate?.ToDateTime(TimeOnly.MinValue);
+        set => Model.NextDueDate = value is { } date ? DateOnly.FromDateTime(date) : null;
+    }
+
+    private void PickCategory(EntryCategory category)
+    {
+        Model.Category = category;
+        _editContext.NotifyFieldChanged(FieldIdentifier.Create(() => Model.Category));
+    }
+
+    /// <summary>"That's 1,80 € per litre, 0,01 € more than last time." An instant check for typos.</summary>
+    private RenderFragment DerivedLine => builder =>
+    {
+        if (Checks.CheckFuelPrice(Model.Date, Model.Amount, Model.Quantity) is not { } check)
+        {
+            builder.AddContent(0, $"Enter amount and quantity to see the price per {Checks.Unit.PerName()}.");
+            return;
+        }
+
+        builder.AddContent(1, "That's ");
+        builder.OpenElement(2, "b");
+        builder.AddContent(3, $"{Format.Money(check.PricePerUnit)} per {Checks.Unit.PerName()}");
+        builder.CloseElement();
+        builder.AddContent(4, check.Difference switch
+        {
+            null => ".",
+            0m => ", the same as last time.",
+            > 0m and var more => $", {Format.Money(more)} more than last time.",
+            var less => $", {Format.Money(-less.Value)} less than last time.",
+        });
+    };
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _saving = true;
+        try
+        {
+            await OnSubmit(Model);
+        }
+        catch (ValidationException ex)
+        {
+            _error = ex.ValidationResult.ErrorMessage ?? ex.Message;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

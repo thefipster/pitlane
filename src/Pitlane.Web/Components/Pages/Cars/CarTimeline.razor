@@ -1,0 +1,75 @@
+@page "/cars/{Id:int}"
+@implements IDisposable
+@inject TimelineService TimelineQuery
+@inject EntryService Entries
+
+<CarPage CarId="Id">
+    <div class="tl-tools">
+        <div class="tl-filter">
+            <MudSelect T="EntryCategory?" Value="_category" ValueChanged="FilterAsync" Label="Show" Dense="true"
+                       ToStringFunc="@(c => c?.DisplayName() ?? AllCategories)">
+                <MudSelectItem T="EntryCategory?" Value="@((EntryCategory?)null)">@AllCategories</MudSelectItem>
+                @foreach (var category in Enum.GetValues<EntryCategory>())
+                {
+                    <MudSelectItem T="EntryCategory?" Value="@category">@category.DisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+    </div>
+
+    @if (_timeline is { Years.Count: 0 } && _category is { } shown)
+    {
+        <p class="lede">No @shown.DisplayName() entries yet.</p>
+    }
+    else if (_timeline is { Years.Count: 0 })
+    {
+        <p class="lede">No entries yet. Add the purchase, fuel, repairs and other costs, and they appear here.</p>
+    }
+    else if (_timeline is not null)
+    {
+        <TimelineView Timeline="_timeline" />
+    }
+</CarPage>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private const string AllCategories = "All categories";
+
+    private Timeline? _timeline;
+
+    /// <summary>The category filter; <c>null</c> shows all categories.</summary>
+    private EntryCategory? _category;
+
+    protected override void OnInitialized()
+    {
+        Entries.Changed += OnEntriesChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _timeline = await TimelineQuery.GetAsync(Id, _category);
+    }
+
+    private async Task FilterAsync(EntryCategory? category)
+    {
+        _category = category;
+        _timeline = await TimelineQuery.GetAsync(Id, _category);
+    }
+
+    private void OnEntriesChanged(int carId)
+    {
+        if (carId != Id)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _timeline = await TimelineQuery.GetAsync(Id, _category);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose() => Entries.Changed -= OnEntriesChanged;
+}

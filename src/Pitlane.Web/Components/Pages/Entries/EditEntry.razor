@@ -1,0 +1,81 @@
+@page "/cars/{CarId:int}/entries/{EntryId:int}/edit"
+@inject CarService Cars
+@inject EntryService Entries
+@inject EntryFormService EntryForms
+@inject NavigationManager Navigation
+
+<PageTitle>Edit entry · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Entry")</SectionContent>
+
+@if (_loaded && (_car is null || _input is null))
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Entry not found</h1>
+            <p class="lede">This entry doesn't exist. It may have been deleted.</p>
+        </div>
+        <a class="btn secondary" href="@($"cars/{CarId}")">Back to the timeline</a>
+    </div>
+}
+else if (_car is not null && _input is not null && _checks is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Edit entry</h1>
+            <p class="lede">For @_car.Name</p>
+        </div>
+        <a class="btn secondary" href="@($"cars/{CarId}/entries/{EntryId}/thread")">View thread</a>
+    </div>
+
+    <EntryForm Model="_input" CarId="CarId" EntryId="EntryId" Checks="_checks" SubmitLabel="Save entry" CancelHref="@TimelineHref" OnSubmit="SaveAsync">
+        <Receipts><EntryReceipts EntryId="EntryId" /></Receipts>
+        <ExtraActions>
+            <a class="btn secondary push-right" href="@($"cars/{CarId}/entries/new?duplicate={EntryId}")">Duplicate</a>
+            @if (_confirmDelete)
+            {
+                <button type="button" class="btn danger" @onclick="DeleteAsync">Yes, delete entry</button>
+                <button type="button" class="btn secondary" @onclick="() => _confirmDelete = false">Keep it</button>
+            }
+            else
+            {
+                <button type="button" class="btn secondary" @onclick="() => _confirmDelete = true">Delete entry</button>
+            }
+        </ExtraActions>
+    </EntryForm>
+}
+
+@code {
+    [Parameter] public int CarId { get; set; }
+
+    [Parameter] public int EntryId { get; set; }
+
+    private Car? _car;
+    private EntryInput? _input;
+    private EntryFormContext? _checks;
+    private bool _loaded;
+    private bool _confirmDelete;
+
+    private string TimelineHref => $"cars/{CarId}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        var start = await EntryForms.GetEditAsync(CarId, EntryId);
+        _input = start?.Input;
+        _checks = start?.Checks;
+        _confirmDelete = false;
+        _loaded = true;
+    }
+
+    private async Task SaveAsync(EntryInput input)
+    {
+        await Entries.UpdateAsync(EntryId, input);
+        Navigation.NavigateTo(TimelineHref);
+    }
+
+    private async Task DeleteAsync()
+    {
+        await Entries.DeleteAsync(EntryId);
+        Navigation.NavigateTo(TimelineHref);
+    }
+}

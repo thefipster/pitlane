@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pitlane.Application/Pitlane.Application.csproj" />
+    <Project Path="src/Pitlane.Web/Pitlane.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pitlane.Tests/Pitlane.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,51 @@
+@inject PitlaneFormatter Format
+
+@* Car page header: name, facts line, the Timeline / Statistics / Details tabs and Add entry. *@
+<SectionContent SectionName="@MainLayout.TopBarTitle">@Car.Name</SectionContent>
+
+<header class="car-head">
+    <div class="car-head-main">
+        <h1 class="car-head-name">@Car.Name</h1>
+        <div class="car-head-facts">
+            @foreach (var fact in CarDescription.Facts(Car))
+            {
+                <span>@fact</span>
+            }
+            @if (Totals?.LatestOdometer is { } km)
+            {
+                <span><b>@Format.Km(km)</b></span>
+            }
+            @if (Car.IsArchived)
+            {
+                <span><b>Archived</b></span>
+            }
+        </div>
+    </div>
+    @if (InspectionDue is { } due)
+    {
+        <div class="car-head-due">
+            <span class="car-head-due-ring" aria-hidden="true">@due.Month.ToString("00")</span>
+            <p><b>Inspection due</b>@Format.MonthName(due.Month) @due.Year</p>
+        </div>
+    }
+</header>
+
+<div class="car-nav">
+    <nav class="tabs" aria-label="Car">
+        <NavLink href="@($"cars/{Car.Id}")" Match="NavLinkMatch.All">Timeline</NavLink>
+        <NavLink href="@($"cars/{Car.Id}/statistics")" Match="NavLinkMatch.All">Statistics</NavLink>
+        <NavLink href="@($"cars/{Car.Id}/details")" Match="NavLinkMatch.All">Details</NavLink>
+    </nav>
+    @* Desktop: the persistent quick-entry button on every tab (SPEC §3.2); the car page adds the phone's sticky one. *@
+    <a class="btn car-add" href="@($"cars/{Car.Id}/entries/new")">Add entry</a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Car Car { get; set; } = null!;
+
+    /// <summary>The car's cost figures; the latest odometer is shown in bold in the facts line.</summary>
+    [Parameter] public CarTotals? Totals { get; set; }
+
+    /// <summary>Next-due date of the latest inspection; the "Inspection due" badge is hidden when <c>null</c>.</summary>
+    [Parameter] public DateOnly? InspectionDue { get; set; }
+}

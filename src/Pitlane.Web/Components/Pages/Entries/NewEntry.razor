@@ -1,0 +1,59 @@
+@page "/cars/{CarId:int}/entries/new"
+@inject CarService Cars
+@inject EntryService Entries
+@inject EntryFormService EntryForms
+@inject NavigationManager Navigation
+
+<PageTitle>Add entry · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Add entry")</SectionContent>
+
+@if (_loaded && _car is null)
+{
+    <CarMissing />
+}
+else if (_car is not null && _checks is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Add entry</h1>
+            <p class="lede">For @_car.Name</p>
+        </div>
+    </div>
+
+    <EntryForm Model="_input" CarId="CarId" Checks="_checks" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync">
+        <Receipts><EntryReceipts @ref="_receipts" /></Receipts>
+    </EntryForm>
+}
+
+@code {
+    [Parameter] public int CarId { get; set; }
+
+    /// <summary>Id of the entry to duplicate (SPEC "Duplicate entry"); nothing is saved until the form is.</summary>
+    [SupplyParameterFromQuery(Name = "duplicate")] public int? DuplicateId { get; set; }
+
+    private Car? _car;
+    private bool _loaded;
+    private EntryFormContext? _checks;
+    private EntryInput _input = new();
+    private EntryReceipts? _receipts;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        var start = await EntryForms.GetNewAsync(CarId, DuplicateId);
+        _checks = start?.Checks;
+        _input = start?.Input ?? new();
+        _loaded = true;
+    }
+
+    private async Task CreateAsync(EntryInput input)
+    {
+        var entryId = await Entries.AddAsync(CarId, input);
+        if (_receipts is not null)
+        {
+            await _receipts.SavePendingAsync(entryId);
+        }
+
+        Navigation.NavigateTo($"cars/{CarId}");
+    }
+}
