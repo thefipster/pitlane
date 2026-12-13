@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using MudBlazor.Services;
 using Pitlane.Application;
@@ -18,6 +19,10 @@ builder.Services.AddPitlaneFormatting(builder.Configuration["PITLANE_CURRENCY"],
 // Database file: /data/pitlane.db in the container; override with PITLANE_DB_PATH (relative paths resolve against the content root).
 var databasePath = builder.Configuration["PITLANE_DB_PATH"] is { Length: > 0 } configured ? configured : "/data/pitlane.db";
 builder.Services.AddPitlaneApplication(Pitlane.Application.ServiceCollectionExtensions.SqliteConnectionStringForFile(Path.Combine(builder.Environment.ContentRootPath, databasePath)));
+
+// Keep data-protection keys (antiforgery, auth cookies) next to the database so they survive container recreation.
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Path.GetDirectoryName(Path.Combine(builder.Environment.ContentRootPath, databasePath))!, "keys")));
 
 var app = builder.Build();
 
