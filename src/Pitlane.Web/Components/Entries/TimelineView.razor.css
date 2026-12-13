@@ -1,0 +1,45 @@
+.tl { position: relative; }
+
+.tl-watermark {
+    font-family: var(--board);
+    font-weight: 900;
+    font-size: 120px;
+    line-height: 1;
+    color: var(--raise);
+    margin: 10px 0 -18px;
+    letter-spacing: -.02em;
+}
+
+/* Month: grid of day | spine | body; rows use display: contents to join it. */
+.tl-month {
+    display: grid;
+    grid-template-columns: 96px 22px minmax(0, 1fr);
+    position: relative;
+}
+
+.tl-month-head {
+    grid-column: 1 / -1;
+    margin: 26px 0 6px;
+    font-weight: 650;
+    font-size: 15px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.tl-month-head b {
+    color: var(--text);
+    font-family: var(--board);
+    font-weight: 800;
+    font-size: 24px;
+    text-transform: uppercase;
+}
+
+.tl-month-head .credit { color: var(--c-maintenance); }
+
+@media (max-width: 720px) {
+    .tl-watermark { font-size: 84px; margin-bottom: -12px; }
+
+    .tl-month { grid-template-columns: 30px 18px minmax(0, 1fr); }
+}

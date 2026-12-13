@@ -1,0 +1,13 @@
+.figs { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; }
+
+.figs small { display: block; color: var(--muted); font-size: 13px; }
+
+.figs b {
+    font-family: var(--board);
+    font-weight: 800;
+    font-size: 25px;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.figs b.credit { color: var(--c-maintenance); }

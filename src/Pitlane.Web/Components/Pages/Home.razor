@@ -1,5 +1,6 @@
 @page "/"
 @inject CarService Cars
+@inject CarTotalsService TotalsQuery
 @inject PitlaneFormatter Format
 
 <PageTitle>All cars · Pitlane</PageTitle>
@@ -31,6 +32,10 @@
                 {
                     <div class="car-row-facts">@string.Join(", ", facts)</div>
                 }
+                @if (_totals.GetValueOrDefault(car.Id) is { } totals)
+                {
+                    <CarRowFigures Totals="totals" ShowOdometer="!car.IsArchived" />
+                }
                 @if (car.IsArchived)
                 {
                     <div class="car-row-facts">@CarDescription.ArchivedNote(car, Format)</div>
@@ -50,10 +55,12 @@
 
 @code {
     private IReadOnlyList<Car>? _cars;
+    private IReadOnlyDictionary<int, CarTotals> _totals = new Dictionary<int, CarTotals>();
     private bool _showArchived;
 
     protected override async Task OnInitializedAsync()
     {
         _cars = await Cars.ListAsync(includeArchived: true);
+        _totals = await TotalsQuery.GetAllAsync(DateTime.Today.Year);
     }
 }

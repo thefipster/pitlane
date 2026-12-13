@@ -1,0 +1,20 @@
+@inject PitlaneFormatter Format
+
+@* The figures on a home row: cost this year, total cost and latest odometer. *@
+<div class="figs">
+    <div><small>@Totals.Year</small><b class="@CreditClass(Totals.CostInYear)">@(Totals.CostInYear == 0 ? "–" : Format.Money(Totals.CostInYear))</b></div>
+    <div><small>Total</small><b class="@CreditClass(Totals.TotalCost)">@Format.Money(Totals.TotalCost)</b></div>
+    @if (ShowOdometer)
+    {
+        <div><small>Odometer</small><b>@(Totals.LatestOdometer is { } km ? Format.Km(km) : "–")</b></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CarTotals Totals { get; set; } = null!;
+
+    /// <summary>Archived (sold) cars leave the odometer out.</summary>
+    [Parameter] public bool ShowOdometer { get; set; } = true;
+
+    private static string? CreditClass(decimal amount) => amount < 0 ? "credit" : null;
+}

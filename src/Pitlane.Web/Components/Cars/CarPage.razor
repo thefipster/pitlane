@@ -1,4 +1,7 @@
+@implements IDisposable
 @inject CarService Cars
+@inject CarTotalsService TotalsQuery
+@inject EntryService Entries
 
 @* Loads a car for one of its tab pages and renders the header; the tab's content goes in ChildContent. *@
 @if (_loaded && _car is null)
@@ -9,7 +12,7 @@
 else if (_car is not null)
 {
     <PageTitle>@_car.Name · Pitlane</PageTitle>
-    <CarHeader Car="_car" />
+    <CarHeader Car="_car" Totals="_totals" />
     <div class="car-tab">
         @ChildContent(_car)
     </div>
@@ -21,18 +24,40 @@ else if (_car is not null)
     [Parameter, EditorRequired] public RenderFragment<Car> ChildContent { get; set; } = null!;
 
     private Car? _car;
+    private CarTotals? _totals;
     private bool _loaded;
+
+    protected override void OnInitialized()
+    {
+        Entries.Changed += OnEntriesChanged;
+    }
 
     protected override async Task OnParametersSetAsync()
     {
-        _car = await Cars.GetAsync(CarId);
+        await LoadAsync();
         _loaded = true;
     }
 
     /// <summary>Re-reads the car after it changed, e.g. after archiving.</summary>
     public async Task ReloadAsync()
     {
-        _car = await Cars.GetAsync(CarId);
+        await LoadAsync();
         StateHasChanged();
     }
+
+    private async Task LoadAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        _totals = _car is null ? null : await TotalsQuery.GetAsync(CarId, DateTime.Today.Year);
+    }
+
+    private void OnEntriesChanged(int carId)
+    {
+        if (carId == CarId)
+        {
+            _ = InvokeAsync(ReloadAsync);
+        }
+    }
+
+    public void Dispose() => Entries.Changed -= OnEntriesChanged;
 }

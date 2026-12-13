@@ -1,9 +1,51 @@
 @page "/cars/{Id:int}"
+@implements IDisposable
+@inject TimelineService TimelineQuery
+@inject EntryService Entries
 
 <CarPage CarId="Id">
-    <p class="lede">No entries yet. The timeline of fuel, repairs and other costs appears here.</p>
+    <div class="tl-tools">
+        <a class="btn" href="@($"cars/{context.Id}/entries/new")">Add entry</a>
+    </div>
+
+    @if (_timeline is { Years.Count: 0 })
+    {
+        <p class="lede">No entries yet. Add the purchase, fuel, repairs and other costs, and they appear here.</p>
+    }
+    else if (_timeline is not null)
+    {
+        <TimelineView Timeline="_timeline" />
+    }
 </CarPage>
 
 @code {
     [Parameter] public int Id { get; set; }
+
+    private Timeline? _timeline;
+
+    protected override void OnInitialized()
+    {
+        Entries.Changed += OnEntriesChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _timeline = await TimelineQuery.GetAsync(Id);
+    }
+
+    private void OnEntriesChanged(int carId)
+    {
+        if (carId != Id)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _timeline = await TimelineQuery.GetAsync(Id);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose() => Entries.Changed -= OnEntriesChanged;
 }

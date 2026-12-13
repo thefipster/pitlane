@@ -1,0 +1,81 @@
+@page "/cars/{CarId:int}/entries/{EntryId:int}/edit"
+@inject CarService Cars
+@inject EntryService Entries
+@inject NavigationManager Navigation
+
+<PageTitle>Edit entry · Pitlane</PageTitle>
+<SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Entry")</SectionContent>
+
+@if (_loaded && (_car is null || _entry is null))
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Entry not found</h1>
+            <p class="lede">This entry doesn't exist. It may have been deleted.</p>
+        </div>
+        <a class="btn secondary" href="@($"cars/{CarId}")">Back to the timeline</a>
+    </div>
+}
+else if (_car is not null && _entry is not null && _input is not null)
+{
+    <div class="page-head">
+        <div>
+            <h1 class="page-heading">Edit entry</h1>
+            <p class="lede">For @_car.Name</p>
+        </div>
+    </div>
+
+    <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@TimelineHref" OnSubmit="SaveAsync">
+        <ExtraActions>
+            @if (_confirmDelete)
+            {
+                <button type="button" class="btn danger" @onclick="DeleteAsync">Yes, delete entry</button>
+                <button type="button" class="btn secondary" @onclick="() => _confirmDelete = false">Keep it</button>
+            }
+            else
+            {
+                <button type="button" class="btn secondary push-right" @onclick="() => _confirmDelete = true">Delete entry</button>
+            }
+        </ExtraActions>
+    </EntryForm>
+}
+
+@code {
+    [Parameter] public int CarId { get; set; }
+
+    [Parameter] public int EntryId { get; set; }
+
+    private Car? _car;
+    private Entry? _entry;
+    private EntryInput? _input;
+    private bool _loaded;
+    private bool _confirmDelete;
+
+    private string TimelineHref => $"cars/{CarId}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _car = await Cars.GetAsync(CarId);
+        _entry = await Entries.GetAsync(EntryId);
+        if (_entry is not null && _entry.CarId != CarId)
+        {
+            _entry = null;
+        }
+
+        _input = _entry is null ? null : EntryInput.From(_entry);
+        _confirmDelete = false;
+        _loaded = true;
+    }
+
+    private async Task SaveAsync(EntryInput input)
+    {
+        await Entries.UpdateAsync(EntryId, input);
+        Navigation.NavigateTo(TimelineHref);
+    }
+
+    private async Task DeleteAsync()
+    {
+        await Entries.DeleteAsync(EntryId);
+        Navigation.NavigateTo(TimelineHref);
+    }
+}
