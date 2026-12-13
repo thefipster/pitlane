@@ -11,17 +11,14 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
     public Task<Timeline> GetAsync(int carId, CancellationToken cancellationToken = default) =>
         GetAsync(carId, category: null, cancellationToken);
 
-    /// <summary>The timeline narrowed to one <paramref name="category"/>; <c>null</c> shows all categories. Totals cover the shown entries only.</summary>
+    /// <summary>
+    /// The timeline narrowed to one <paramref name="category"/>; <c>null</c> shows all categories. Totals cover the
+    /// shown entries only; thread info ("follow-up of …", thread summaries, the trace) comes from all the car's entries.
+    /// </summary>
     public async Task<Timeline> GetAsync(int carId, EntryCategory? category, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId);
-        if (category is { } only)
-        {
-            query = query.Where(e => e.Category == only);
-        }
-
-        var entries = await query.ToListAsync(cancellationToken);
+        var entries = await db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId).ToListAsync(cancellationToken);
         var fuelType = await db.Set<Car>().Where(c => c.Id == carId).Select(c => c.FuelType).FirstOrDefaultAsync(cancellationToken);
         var quantityUnit = fuelType.QuantityUnit();
         var attachmentCounts = await db.Set<Attachment>()
@@ -32,6 +29,7 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
 
         // Sorting and summing happen in memory: SQLite stores decimals as text and can't order or sum them.
         var rows = entries
+            .Where(e => category is null || e.Category == category)
             .OrderByDescending(e => e.Date)
             .ThenByDescending(e => e.Id)
             .Select(e => new TimelineRow(e) { QuantityUnit = quantityUnit, AttachmentCount = attachmentCounts.GetValueOrDefault(e.Id) })
@@ -50,7 +48,8 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
         var summaries = threads.ToDictionary(t => t.Root.Entry.Id, t => new ThreadSummary(t.Root.Entry.Id, t.Count, t.Total));
         var members = threads.SelectMany(t => t.Nodes).Select(n => n.Entry.Id).ToHashSet();
         var spans = threads
-            .Select(t => t.Nodes.Select(n => index[n.Entry.Id]).ToList())
+            .Select(t => t.Nodes.Where(n => index.ContainsKey(n.Entry.Id)).Select(n => index[n.Entry.Id]).ToList())
+            .Where(i => i.Count > 0)
             .Select(i => (Top: i.Min(), Bottom: i.Max()))
             .ToList();
 
