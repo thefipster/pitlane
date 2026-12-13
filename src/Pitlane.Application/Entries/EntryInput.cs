@@ -29,6 +29,9 @@ public sealed class EntryInput
     /// <summary>The entry this one follows up on: same car, any date, no cycles (SPEC §2.3).</summary>
     public int? FollowsEntryId { get; set; }
 
+    /// <summary>When the next inspection is due. Only kept for <see cref="EntryCategory.Inspection"/> entries.</summary>
+    public DateOnly? NextDueDate { get; set; }
+
     /// <summary>Pre-fills the form with a stored entry.</summary>
     public static EntryInput From(Entry entry) => new()
     {
@@ -39,5 +42,19 @@ public sealed class EntryInput
         Odometer = entry.Odometer,
         Notes = entry.Notes,
         FollowsEntryId = entry.FollowsEntryId,
+        NextDueDate = entry.NextDueDate,
     };
+
+    /// <summary>
+    /// Pre-fills a new entry from <paramref name="entry"/> (SPEC "Duplicate entry"): every field is copied
+    /// except the date, which becomes <paramref name="today"/>. The follow-up link and attachments are not
+    /// copied; clear them here when they become entry fields.
+    /// </summary>
+    public static EntryInput DuplicateOf(Entry entry, DateOnly today)
+    {
+        var input = From(entry);
+        input.Date = today;
+        input.FollowsEntryId = null;
+        return input;
+    }
 }

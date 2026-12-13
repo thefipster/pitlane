@@ -93,6 +93,9 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.Property<int?>("FollowsEntryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("NextDueDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 

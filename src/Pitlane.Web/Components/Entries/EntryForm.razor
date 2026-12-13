@@ -28,6 +28,12 @@
     <MudTextField T="string" @bind-Value="Model.Title" For="@(() => Model.Title)" Label="Title" Required="true"
                   RequiredError="Give the entry a title." HelperText="Short description, e.g. TÜV main inspection" />
 
+    @if (Model.Category == EntryCategory.Inspection)
+    {
+        <MudDatePicker @bind-Date="NextDueDate" Label="Next due date" Culture="Format.Culture"
+                       HelperText="When the next inspection is due" />
+    }
+
     <MudAutocomplete T="Entry" Value="_follows" ValueChanged="SetFollows" SearchFunc="SearchFollowsAsync"
                      ToStringFunc="@(e => e is null ? null : Describe(e))" Label="Follows" Clearable="true"
                      ResetValueOnEmptyText="true" MaxItems="null" Placeholder="None. Search date, title or amount"
@@ -96,6 +102,12 @@
     {
         get => Model.Date?.ToDateTime(TimeOnly.MinValue);
         set => Model.Date = value is { } date ? DateOnly.FromDateTime(date) : null;
+    }
+
+    private DateTime? NextDueDate
+    {
+        get => Model.NextDueDate?.ToDateTime(TimeOnly.MinValue);
+        set => Model.NextDueDate = value is { } date ? DateOnly.FromDateTime(date) : null;
     }
 
     private async Task SubmitAsync()
