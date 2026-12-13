@@ -1,0 +1,62 @@
+@inject PitlaneFormatter Format
+
+@* The year disc (DESIGN.md "Statistics"): 12 sectors, radius = month spend, current month in --text,
+   highest month in --trace, year and year total in the centre. *@
+<svg class="year-disc" viewBox="0 0 420 420" role="img" aria-label="@Summary()">
+    @foreach (var ring in new[] { .25, .5, .75, 1 })
+    {
+        <circle cx="@Svg.N(C)" cy="@Svg.N(C)" r="@Svg.N(Inner + (Outer - Inner) * ring)" class="@(ring < 1 ? "grid dashed" : "grid")" />
+    }
+    @for (var month = 1; month <= 12; month++)
+    {
+        var value = Disc.Months[month - 1];
+        var mid = Angle(month - .5);
+        <g>
+            <path d="@Sector(month, value)" class="@SectorClass(month)">
+                <title>@($"{Format.MonthShortName(month)} {Disc.Year}: {Format.Money(value)}")</title>
+            </path>
+            <text x="@Svg.N(C + (Inner - 14) * Math.Cos(mid))" y="@Svg.N(C + (Inner - 14) * Math.Sin(mid) + 4)" text-anchor="middle" class="month" aria-hidden="true">@Format.MonthShortName(month)[..1]</text>
+        </g>
+    }
+    <g aria-hidden="true">
+        <text x="@Svg.N(C)" y="@Svg.N(C - 4)" text-anchor="middle" class="year">@Disc.Year</text>
+        <text x="@Svg.N(C)" y="@Svg.N(C + 24)" text-anchor="middle" class="total">@Format.Money(Disc.Total)</text>
+        @if (Disc.HighestMonth is { } top)
+        {
+            <g><text x="412" y="410" text-anchor="end" class="peak">@($"{Format.MonthShortName(top)} {Format.Money(Disc.Months[top - 1], 0)}")</text></g>
+        }
+    </g>
+</svg>
+
+@code {
+    private const double C = 210, Inner = 92, Outer = 196, Gap = .035;
+
+    [Parameter, EditorRequired] public YearDisc Disc { get; set; } = null!;
+
+    private static double Angle(double month) => month / 12 * 2 * Math.PI - Math.PI / 2;
+
+    private static string Point(double radius, double angle) =>
+        $"{Svg.N(C + radius * Math.Cos(angle))},{Svg.N(C + radius * Math.Sin(angle))}";
+
+    /// <summary>A ring sector from the inner radius out to the month's spend; a month without spend keeps a hairline.</summary>
+    private string Sector(int month, decimal value)
+    {
+        var share = Disc.Max > 0m && value > 0m ? (double)(value / Disc.Max) : 0;
+        var r = Math.Max(Inner + 2, Inner + (Outer - Inner) * share);
+        var a0 = Angle(month - 1) + Gap;
+        var a1 = Angle(month) - Gap;
+        return $"M{Point(Inner, a0)} L{Point(r, a0)} A{Svg.N(r)},{Svg.N(r)} 0 0 1 {Point(r, a1)} " +
+               $"L{Point(Inner, a1)} A{Svg.N(Inner)},{Svg.N(Inner)} 0 0 0 {Point(Inner, a0)}Z";
+    }
+
+    private string SectorClass(int month) =>
+        month == Disc.HighestMonth ? "sector highest" : month == Disc.CurrentMonth ? "sector current" : "sector";
+
+    private string Summary()
+    {
+        var head = $"{Disc.Year} cost per month as a disc, {Format.Money(Disc.Total)} in total";
+        return Disc.HighestMonth is { } top
+            ? $"{head}; {Format.MonthName(top)} highest at {Format.Money(Disc.Months[top - 1])}"
+            : $"{head}; no month above zero";
+    }
+}

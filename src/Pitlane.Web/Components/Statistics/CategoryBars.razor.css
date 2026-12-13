@@ -1,0 +1,17 @@
+.catl { list-style: none; margin: 0; padding: 0; }
+
+.catl li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 6px 0;
+    font-size: 15px;
+}
+
+.catl .neg { color: var(--c-maintenance); }
+
+.track { grid-column: 1 / -1; display: block; width: 100%; height: 4px; }
+
+.track .bg { fill: var(--panel); }
+
+.track .bar { fill: var(--c); }

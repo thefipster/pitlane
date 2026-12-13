@@ -2,6 +2,7 @@
 @implements IDisposable
 @using Stats = Pitlane.Application.Entries.CarStatistics
 @inject CarStatisticsService StatisticsQuery
+@inject CarChartsService ChartsQuery
 @inject EntryService Entries
 @inject PitlaneFormatter Format
 
@@ -9,7 +10,19 @@
     @if (_stats is { } s)
     {
         <div class="stats-top">
-            @* #14: the year disc goes here as <div class="stats-disc">, left of the KPI list; the grid switches to two columns when it is present. *@
+            @if (_charts is { } c)
+            {
+                <div class="stats-disc">
+                    @if (c.YearDisc.Value is { } disc)
+                    {
+                        <YearDiscChart Disc="disc" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@c.YearDisc.Unavailable</p>
+                    }
+                </div>
+            }
             <div class="kpis">
                 <div class="kpi big">
                     <b>@Format.Money(s.TotalCost)</b>
@@ -69,6 +82,51 @@
                 </div>
             </div>
         </div>
+        @if (_charts is { } charts)
+        {
+            <div class="stats-lower">
+                <section>
+                    <h4>Running costs by category</h4>
+                    @if (charts.RunningCostsByCategory.Value is { } costs)
+                    {
+                        <p>@(costs.Purchase is { } purchase
+                               ? $"Purchase ({Format.Money(purchase)}) left out so the rest stays readable."
+                               : "No purchase logged, so this is everything.")</p>
+                        <CategoryBars Costs="costs" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.RunningCostsByCategory.Unavailable</p>
+                    }
+                </section>
+
+                <section>
+                    <h4>Cost per year</h4>
+                    @if (charts.CostPerYear.Value is { } years)
+                    {
+                        <p>@YearsNote(years)</p>
+                        <CostPerYearChart Years="years" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.CostPerYear.Unavailable</p>
+                    }
+                </section>
+
+                <section>
+                    <h4>Fuel price per @charts.Unit.PerName()</h4>
+                    @if (charts.FuelPriceTrend.Value is { } trend)
+                    {
+                        <p>Each fill since @Format.MonthName(trend.Points[0].Date.Month) @trend.Points[0].Date.Year.</p>
+                        <FuelPriceChart Trend="trend" Unit="charts.Unit" />
+                    }
+                    else
+                    {
+                        <p class="chart-why">@charts.FuelPriceTrend.Unavailable</p>
+                    }
+                </section>
+            </div>
+        }
     }
 </CarPage>
 
@@ -76,10 +134,17 @@
     [Parameter] public int Id { get; set; }
 
     private Stats? _stats;
+    private CarCharts? _charts;
 
     protected override void OnInitialized() => Entries.Changed += OnEntriesChanged;
 
-    protected override async Task OnParametersSetAsync() => _stats = await StatisticsQuery.GetAsync(Id);
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _stats = await StatisticsQuery.GetAsync(Id);
+        _charts = await ChartsQuery.GetAsync(Id);
+    }
 
     private void OnEntriesChanged(int carId)
     {
@@ -87,7 +152,7 @@
         {
             _ = InvokeAsync(async () =>
             {
-                _stats = await StatisticsQuery.GetAsync(Id);
+                await LoadAsync();
                 StateHasChanged();
             });
         }
@@ -104,6 +169,19 @@
         return s.SalePrice is { } sale
             ? $"{since} Sold for {Format.Money(sale)}, so the net cost is {Format.Money(s.NetCost)}."
             : $"{since} Not sold, so net cost is the same.";
+    }
+
+    private static string YearsNote(YearCosts years)
+    {
+        var purchase = years.Years.FirstOrDefault(y => y.IncludesPurchase);
+        if (purchase is null)
+        {
+            return $"Each calendar year since {years.Years[0].Year}.";
+        }
+
+        return years.IsBroken(purchase)
+            ? $"{purchase.Year} includes the purchase and is cut short so it doesn't flatten the rest."
+            : $"{purchase.Year} includes the purchase.";
     }
 
     private static string Months(int months) => months == 1 ? "1 month" : $"{months} months";

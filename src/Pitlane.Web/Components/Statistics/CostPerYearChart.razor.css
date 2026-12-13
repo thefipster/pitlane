@@ -1,0 +1,13 @@
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+
+.grid { stroke: var(--rule); stroke-width: 1; }
+
+text { font-family: var(--text-font); font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+
+.bar { fill: var(--faint); }
+
+.bar.current { fill: var(--trace); }
+
+.break { stroke: var(--bg); stroke-width: 3; fill: none; }
+
+.over { fill: var(--text); }

@@ -1,0 +1,86 @@
+@inject PitlaneFormatter Format
+
+@* Fuel price trend: price per litre or kWh of every fill over time, a line with a light area fill. *@
+<svg class="chart" viewBox="0 0 @Svg.N(W) @Svg.N(H)" role="img" aria-label="@Summary()">
+    @foreach (var tick in Trend.Ticks)
+    {
+        var y = Y(tick);
+        <g aria-hidden="true">
+            <line x1="@Svg.N(L)" x2="@Svg.N(W - R)" y1="@Svg.N(y)" y2="@Svg.N(y)" class="grid" />
+            <text x="@Svg.N(L - 6)" y="@Svg.N(y + 4)" text-anchor="end">@Format.Number(tick, 2)</text>
+        </g>
+    }
+    <path d="@Area()" class="area" aria-hidden="true" />
+    <polyline points="@Line()" class="line" aria-hidden="true" />
+    @for (var i = 0; i < Trend.Points.Count; i++)
+    {
+        var point = Trend.Points[i];
+        <g>
+            <circle cx="@Svg.N(X(i))" cy="@Svg.N(Y(point.PerUnit))" r="5" class="hit">
+                <title>@($"{Format.Date(point.Date)}: {Format.Money(point.PerUnit)} per {Unit.PerName()}")</title>
+            </circle>
+        </g>
+    }
+    @foreach (var (label, x, anchor) in XLabels())
+    {
+        <g aria-hidden="true">
+            <text x="@Svg.N(x)" y="@Svg.N(H - 5)" text-anchor="@anchor">@label</text>
+        </g>
+    }
+</svg>
+
+@code {
+    private const double W = 320, H = 200, L = 34, R = 6, T = 10, B = 22, Iw = W - L - R, Ih = H - T - B;
+
+    [Parameter, EditorRequired] public FuelPriceTrend Trend { get; set; } = null!;
+
+    [Parameter, EditorRequired] public QuantityUnit Unit { get; set; }
+
+    private int Days => Trend.Points[^1].Date.DayNumber - Trend.Points[0].Date.DayNumber;
+
+    /// <summary>Points spread by date; fills all on one day are spread evenly instead.</summary>
+    private double X(int index) => Days > 0
+        ? XOf(Trend.Points[index].Date)
+        : L + (double)index / (Trend.Points.Count - 1) * Iw;
+
+    private double XOf(DateOnly date) => L + (double)(date.DayNumber - Trend.Points[0].Date.DayNumber) / Days * Iw;
+
+    private double Y(decimal value) => T + Ih - (double)((value - Trend.Low) / (Trend.High - Trend.Low)) * Ih;
+
+    private string Line() => string.Join(' ', Trend.Points.Select((p, i) => $"{Svg.N(X(i))},{Svg.N(Y(p.PerUnit))}"));
+
+    private string Area() =>
+        "M" + string.Join(" L", Trend.Points.Select((p, i) => $"{Svg.N(X(i))} {Svg.N(Y(p.PerUnit))}")) +
+        $" L{Svg.N(X(Trend.Points.Count - 1))} {Svg.N(T + Ih)} L{Svg.N(X(0))} {Svg.N(T + Ih)}Z";
+
+    /// <summary>The first fill's year at the left edge, then each new year where it starts, skipping crowded labels.</summary>
+    private IEnumerable<(string Label, double X, string Anchor)> XLabels()
+    {
+        var first = Trend.Points[0].Date;
+        yield return ($"'{first.Year % 100:00}", L, "start");
+        if (Days == 0)
+        {
+            yield break;
+        }
+
+        var lastX = L;
+        for (var year = first.Year + 1; year <= Trend.Points[^1].Date.Year; year++)
+        {
+            var x = XOf(new DateOnly(year, 1, 1));
+            if (x - lastX >= 28)
+            {
+                yield return ($"'{year % 100:00}", x, "middle");
+                lastX = x;
+            }
+        }
+    }
+
+    private string Summary()
+    {
+        var first = Trend.Points[0];
+        var last = Trend.Points[^1];
+        return $"Fuel price per {Unit.PerName()} over {Trend.Points.Count} fills since {Format.MonthName(first.Date.Month)} {first.Date.Year}: " +
+               $"{Format.Money(first.PerUnit)} at first, {Format.Money(last.PerUnit)} at the last fill; " +
+               $"lowest {Format.Money(Trend.Lowest.PerUnit)}, highest {Format.Money(Trend.Highest.PerUnit)}";
+    }
+}
