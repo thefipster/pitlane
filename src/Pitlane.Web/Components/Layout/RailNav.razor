@@ -1,3 +1,4 @@
+@using Pitlane.Web.Export
 @implements IDisposable
 @inject CarService Cars
 
@@ -16,7 +17,8 @@
     <NavLink class="rail-link" href="cars/new">Add car</NavLink>
     <div class="rail-sep" role="separator"></div>
     <NavLink class="rail-link" href="" Match="NavLinkMatch.All">All cars</NavLink>
-    <NavLink class="rail-link" href="export">Export CSV</NavLink>
+    @* A plain download link: the download attribute keeps the Blazor router from treating it as a page. *@
+    <a class="rail-link" href="@CsvExportEndpoints.Url" download>Export CSV</a>
 </nav>
 
 @code {

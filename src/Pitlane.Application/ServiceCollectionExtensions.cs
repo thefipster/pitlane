@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pitlane.Application.Attachments;
 using Pitlane.Application.Cars;
 using Pitlane.Application.Entries;
+using Pitlane.Application.Export;
 using Pitlane.Application.Formatting;
 using Pitlane.Application.Persistence;
 
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EntryFormService>();
         services.AddScoped<InspectionDueService>();
         services.AddScoped<HomeOverviewService>();
+        services.AddScoped<CsvExportService>();
         return services;
     }
 
