@@ -182,6 +182,30 @@ public sealed class FollowUpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_category_filtered_timeline_keeps_thread_info_from_all_of_the_cars_entries()
+    {
+        var inspectionInput = Input("Main inspection, failed", 138.50m, day: 12);
+        inspectionInput.Category = EntryCategory.Inspection;
+        var inspection = await _entries.AddAsync(_golf, inspectionInput);
+        var repair = await _entries.AddAsync(_golf, Input("Front brake discs", 412.80m, follows: inspection, day: 19));
+        var reinspectionInput = Input("Partial re-inspection", 27.90m, follows: repair, day: 26);
+        reinspectionInput.Category = EntryCategory.Inspection;
+        var reinspection = await _entries.AddAsync(_golf, reinspectionInput);
+
+        var repairs = (await _timeline.GetAsync(_golf, EntryCategory.Repair)).Entries.ToList();
+        var inspections = (await _timeline.GetAsync(_golf, EntryCategory.Inspection)).Entries.ToDictionary(r => r.Entry.Id);
+
+        var row = Assert.Single(repairs);
+        Assert.Equal("Main inspection, failed", row.FollowsTitle);
+        Assert.Equal(new ThreadTrace(IsMember: true, LineAbove: false, LineBelow: false), row.Trace);
+
+        Assert.Equal(new ThreadSummary(inspection, 3, 579.20m), inspections[inspection].ThreadSummary);
+        Assert.Equal("Front brake discs", inspections[reinspection].FollowsTitle);
+        Assert.Equal(new ThreadTrace(IsMember: true, LineAbove: false, LineBelow: true), inspections[reinspection].Trace);
+        Assert.Equal(new ThreadTrace(IsMember: true, LineAbove: true, LineBelow: false), inspections[inspection].Trace);
+    }
+
+    [Fact]
     public async Task Follow_up_candidates_are_the_cars_entries_newest_first_except_the_entry_and_its_follow_ups()
     {
         var inspection = await _entries.AddAsync(_golf, Input("Main inspection, failed", 138.50m, day: 12));

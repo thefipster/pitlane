@@ -12,7 +12,7 @@
 
 text { font-family: var(--text-font); fill: var(--muted); font-variant-numeric: tabular-nums; }
 
-.month { font-size: 11px; }
+.month { font-size: 12px; }
 
 .year { font: 900 44px var(--board); fill: var(--text); }
 

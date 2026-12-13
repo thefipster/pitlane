@@ -1,6 +1,6 @@
 @inject PitlaneFormatter Format
 
-@* Car page header: name, facts line and the Timeline / Statistics / Details tabs. *@
+@* Car page header: name, facts line, the Timeline / Statistics / Details tabs and Add entry. *@
 <SectionContent SectionName="@MainLayout.TopBarTitle">@Car.Name</SectionContent>
 
 <header class="car-head">
@@ -30,11 +30,15 @@
     }
 </header>
 
-<nav class="tabs" aria-label="Car">
-    <NavLink href="@($"cars/{Car.Id}")" Match="NavLinkMatch.All">Timeline</NavLink>
-    <NavLink href="@($"cars/{Car.Id}/statistics")" Match="NavLinkMatch.All">Statistics</NavLink>
-    <NavLink href="@($"cars/{Car.Id}/details")" Match="NavLinkMatch.All">Details</NavLink>
-</nav>
+<div class="car-nav">
+    <nav class="tabs" aria-label="Car">
+        <NavLink href="@($"cars/{Car.Id}")" Match="NavLinkMatch.All">Timeline</NavLink>
+        <NavLink href="@($"cars/{Car.Id}/statistics")" Match="NavLinkMatch.All">Statistics</NavLink>
+        <NavLink href="@($"cars/{Car.Id}/details")" Match="NavLinkMatch.All">Details</NavLink>
+    </nav>
+    @* Desktop: the persistent quick-entry button on every tab (SPEC §3.2); the car page adds the phone's sticky one. *@
+    <a class="btn car-add" href="@($"cars/{Car.Id}/entries/new")">Add entry</a>
+</div>
 
 @code {
     [Parameter, EditorRequired] public Car Car { get; set; } = null!;

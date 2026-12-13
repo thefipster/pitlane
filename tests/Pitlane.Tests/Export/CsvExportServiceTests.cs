@@ -158,6 +158,35 @@ public sealed class CsvExportServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Text_that_a_spreadsheet_would_run_as_a_formula_is_prefixed_with_an_apostrophe()
+    {
+        var golf = await _cars.CreateAsync(new CarInput { Name = "=HYPERLINK(\"x\")" });
+        var id = await _entries.AddAsync(golf, new EntryInput
+        {
+            Date = new DateOnly(2026, 3, 5),
+            Category = EntryCategory.Other,
+            Title = "+SUM(A1)",
+            Amount = -12.5m,
+            Notes = "@cmd",
+        });
+        var dashed = await _entries.AddAsync(golf, new EntryInput
+        {
+            Date = new DateOnly(2026, 3, 6),
+            Category = EntryCategory.Other,
+            Title = "-1+2",
+            Amount = 0m,
+        });
+        var attachments = _scope.ServiceProvider.GetRequiredService<AttachmentService>();
+        await attachments.AddAsync(id, "\tinvoice.pdf", 3, new MemoryStream([1, 2, 3]));
+        await attachments.AddAsync(dashed, "\rphoto.jpg", 3, new MemoryStream([1, 2, 3]));
+
+        var lines = await ExportLinesAsync();
+
+        Assert.Equal($"{id};\"'=HYPERLINK(\"\"x\"\")\";2026-03-05;Other;'+SUM(A1);-12.50;;;;;;'@cmd;'\tinvoice.pdf", lines[1]);
+        Assert.StartsWith($"{dashed};\"'=HYPERLINK(\"\"x\"\")\";2026-03-06;Other;'-1+2;0.00;;;;;;;\"'\rphoto.jpg\"", string.Join("\r\n", lines[2..]));
+    }
+
+    [Fact]
     public async Task Numbers_and_dates_ignore_the_current_culture()
     {
         var golf = await _cars.CreateAsync(new CarInput { Name = "Golf" });

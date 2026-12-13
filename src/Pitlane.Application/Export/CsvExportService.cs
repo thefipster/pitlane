@@ -40,18 +40,18 @@ public sealed class CsvExportService(IDbContextFactory<PitlaneDbContext> dbFacto
             AppendRow(csv,
             [
                 Number<int>(entry.Id),
-                entry.Car?.Name,
+                Text(entry.Car?.Name),
                 Iso(entry.Date),
                 entry.Category.DisplayName(),
-                entry.Title,
+                Text(entry.Title),
                 Amount(entry.Amount),
                 Number(entry.Odometer),
                 Quantity(entry.Quantity),
                 entry.IsFullTank switch { true => "true", false => "false", null => null },
                 entry.NextDueDate is { } due ? Iso(due) : null,
                 Number(entry.FollowsEntryId),
-                entry.Notes,
-                string.Join('|', attachments[entry.Id]),
+                Text(entry.Notes),
+                Text(string.Join('|', attachments[entry.Id])),
             ]);
         }
 
@@ -77,6 +77,14 @@ public sealed class CsvExportService(IDbContextFactory<PitlaneDbContext> dbFacto
             ? "\"" + value.Replace("\"", "\"\"") + "\""
             : value;
     }
+
+    /// <summary>
+    /// Free text a spreadsheet would run as a formula (starting with <c>=</c>, <c>+</c>, <c>-</c>, <c>@</c>, tab or
+    /// carriage return) gets a leading apostrophe, so it opens as text. Only for text columns: numbers such as
+    /// negative amounts stay as they are.
+    /// </summary>
+    private static string? Text(string? value) =>
+        value is { Length: > 0 } && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + value : value;
 
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 

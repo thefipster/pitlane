@@ -3,6 +3,7 @@
 @inject CarTotalsService TotalsQuery
 @inject EntryService Entries
 @inject InspectionDueService InspectionDue
+@inject TimeProvider Clock
 
 @* Loads a car for one of its tab pages and renders the header; the tab's content goes in ChildContent. *@
 @if (_loaded && _car is null)
@@ -17,7 +18,7 @@ else if (_car is not null)
     <div class="car-tab">
         @ChildContent(_car)
     </div>
-    @* Phone: the persistent quick-entry button (DESIGN.md "Shell"); desktop uses the timeline's tools bar. *@
+    @* Phone: the persistent quick-entry button (DESIGN.md "Shell"); desktop uses the header's button. *@
     <a class="btn add-fab" href="@($"cars/{_car.Id}/entries/new")">Add entry</a>
 }
 
@@ -52,7 +53,7 @@ else if (_car is not null)
     private async Task LoadAsync()
     {
         _car = await Cars.GetAsync(CarId);
-        _totals = _car is null ? null : await TotalsQuery.GetAsync(CarId, DateTime.Today.Year);
+        _totals = _car is null ? null : await TotalsQuery.GetAsync(CarId, Clock.Today().Year);
         _inspectionDue = _car is null ? null : await InspectionDue.GetAsync(CarId);
     }
 

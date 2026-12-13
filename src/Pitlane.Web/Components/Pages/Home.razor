@@ -3,6 +3,7 @@
 @inject CarTotalsService TotalsQuery
 @inject HomeOverviewService OverviewQuery
 @inject PitlaneFormatter Format
+@inject TimeProvider Clock
 
 <PageTitle>All cars · Pitlane</PageTitle>
 <SectionContent SectionName="@MainLayout.TopBarTitle">All cars</SectionContent>
@@ -40,7 +41,7 @@
                     }
                     @if (_totals.GetValueOrDefault(car.Id) is { } totals)
                     {
-                        <CarRowFigures Totals="totals" ShowOdometer="!car.IsArchived" />
+                        <CarRowFigures Totals="totals" />
                     }
                 </div>
                 @if (car.IsArchived)
@@ -73,7 +74,7 @@
     protected override async Task OnInitializedAsync()
     {
         _cars = await Cars.ListAsync(includeArchived: true);
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = Clock.Today();
         _totals = await TotalsQuery.GetAllAsync(today.Year);
         _overview = await OverviewQuery.GetAsync(today);
     }

@@ -11,21 +11,12 @@ public sealed class CarChartsService(IDbContextFactory<PitlaneDbContext> dbFacto
     public async Task<CarCharts?> GetAsync(int carId, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var car = await db.Set<Car>().AsNoTracking().FirstOrDefaultAsync(c => c.Id == carId, cancellationToken);
-        if (car is null)
+        if (await CarEntries.LoadAsync(db, carId, cancellationToken) is not (var car, var entries))
         {
             return null;
         }
 
-        // Loaded and summed in memory: SQLite stores decimals as text.
-        var entries = (await db.Set<Entry>().AsNoTracking()
-                .Where(e => e.CarId == carId)
-                .ToListAsync(cancellationToken))
-            .OrderBy(e => e.Date)
-            .ThenBy(e => e.Id)
-            .ToList();
-
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var today = clock.Today();
         var unit = car.FuelType.QuantityUnit();
         return new CarCharts(
             unit,

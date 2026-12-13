@@ -46,13 +46,17 @@ public static class AttachmentTypes
 
         if (sizeBytes > MaxSizeBytes)
         {
-            return $"{fileName} is larger than 20 MB. Choose a smaller file.";
+            return TooLarge(fileName, MaxSizeBytes);
         }
 
         return null;
     }
 
-    /// <exception cref="ValidationException">The file type is not allowed or the file is larger than 20 MB.</exception>
+    /// <summary>The message for a file over the size limit, e.g. "receipt.pdf is larger than 20 MB. …".</summary>
+    public static string TooLarge(string file, long maxBytes) =>
+        $"{file} is larger than {maxBytes / (1024 * 1024)} MB. Choose a smaller file.";
+
+    /// <exception cref="ValidationException">The file type is not allowed or the file is larger than <see cref="MaxSizeBytes"/>.</exception>
     public static string Validate(string fileName, long sizeBytes)
     {
         if (Problem(fileName, sizeBytes) is { } problem)
