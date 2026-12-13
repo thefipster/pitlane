@@ -1,6 +1,7 @@
 @page "/"
 @inject CarService Cars
 @inject CarTotalsService TotalsQuery
+@inject HomeOverviewService OverviewQuery
 @inject PitlaneFormatter Format
 
 <PageTitle>All cars · Pitlane</PageTitle>
@@ -17,6 +18,10 @@
         {
             <p class="lede">All your cars are archived. Show them with the toggle below, or add a new one.</p>
         }
+        else if (_overview?.Summary(Format) is { } summary)
+        {
+            <p class="lede">@summary</p>
+        }
     </div>
     <a class="btn" href="cars/new">Add car</a>
 </div>
@@ -27,18 +32,24 @@
         @foreach (var car in _cars.Where(c => _showArchived || !c.IsArchived))
         {
             <a class="car-row @(car.IsArchived ? "arch" : null)" href="@($"cars/{car.Id}")">
-                <div class="car-row-name">@car.Name</div>
-                @if (CarDescription.Facts(car) is { Count: > 0 } facts)
-                {
-                    <div class="car-row-facts">@string.Join(", ", facts)</div>
-                }
-                @if (_totals.GetValueOrDefault(car.Id) is { } totals)
-                {
-                    <CarRowFigures Totals="totals" ShowOdometer="!car.IsArchived" />
-                }
+                <div>
+                    <div class="car-row-name">@car.Name</div>
+                    @if (CarDescription.Facts(car) is { Count: > 0 } facts)
+                    {
+                        <div class="car-row-facts">@string.Join(", ", facts)</div>
+                    }
+                    @if (_totals.GetValueOrDefault(car.Id) is { } totals)
+                    {
+                        <CarRowFigures Totals="totals" ShowOdometer="!car.IsArchived" />
+                    }
+                </div>
                 @if (car.IsArchived)
                 {
                     <div class="car-row-facts">@CarDescription.ArchivedNote(car, Format)</div>
+                }
+                else if (_overview?.MonthlySpend.GetValueOrDefault(car.Id) is { } months)
+                {
+                    <MonthStrip Months="months" Max="_overview.LargestMonth" Year="_overview.Year" CurrentMonth="_overview.CurrentMonth" />
                 }
             </a>
         }
@@ -56,11 +67,14 @@
 @code {
     private IReadOnlyList<Car>? _cars;
     private IReadOnlyDictionary<int, CarTotals> _totals = new Dictionary<int, CarTotals>();
+    private HomeOverview? _overview;
     private bool _showArchived;
 
     protected override async Task OnInitializedAsync()
     {
         _cars = await Cars.ListAsync(includeArchived: true);
-        _totals = await TotalsQuery.GetAllAsync(DateTime.Today.Year);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        _totals = await TotalsQuery.GetAllAsync(today.Year);
+        _overview = await OverviewQuery.GetAsync(today);
     }
 }
