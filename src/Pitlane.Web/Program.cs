@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using MudBlazor.Services;
 using Pitlane.Application;
 using Pitlane.Application.Formatting;
+using Pitlane.Web.Auth;
 using Pitlane.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,9 @@ builder.Services.AddPitlaneApplication(Pitlane.Application.ServiceCollectionExte
 // Keep data-protection keys (antiforgery, auth cookies) next to the database so they survive container recreation.
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Path.GetDirectoryName(Path.Combine(builder.Environment.ContentRootPath, databasePath))!, "keys")));
+
+// Optional single password (PITLANE_PASSWORD). When set, every endpoint requires a login unless it opts out.
+builder.Services.AddPitlanePasswordAuthentication(builder.Configuration["PITLANE_PASSWORD"]);
 
 var app = builder.Build();
 
@@ -50,9 +54,12 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     RequestCultureProviders = [],
 });
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+// Stylesheets, fonts and scripts are public so the login page can render before anyone is logged in.
+app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
