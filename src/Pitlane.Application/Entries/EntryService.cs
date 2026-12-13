@@ -15,7 +15,7 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
     public event Action<int>? Changed;
 
     /// <summary>Adds an entry to a car and returns its id.</summary>
-    /// <exception cref="ValidationException">The input is invalid, e.g. the title is missing.</exception>
+    /// <exception cref="ValidationException">The input is invalid, e.g. the amount is missing.</exception>
     /// <exception cref="CarNotFoundException">There is no car with this id.</exception>
     public async Task<int> AddAsync(int carId, EntryInput input, CancellationToken cancellationToken = default)
     {
@@ -29,7 +29,7 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
 
         await ValidateFollowUpAsync(db, carId, entryId: null, input.FollowsEntryId, cancellationToken);
 
-        var entry = new Entry { CarId = carId, Title = "" };
+        var entry = new Entry { CarId = carId };
         Apply(input, entry);
         db.Set<Entry>().Add(entry);
         await db.SaveChangesAsync(cancellationToken);
@@ -39,7 +39,7 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
     }
 
     /// <summary>Replaces the editable fields of an entry. The entry stays on its car.</summary>
-    /// <exception cref="ValidationException">The input is invalid, e.g. the title is missing.</exception>
+    /// <exception cref="ValidationException">The input is invalid, e.g. the amount is missing.</exception>
     /// <exception cref="EntryNotFoundException">There is no entry with this id.</exception>
     public async Task UpdateAsync(int id, EntryInput input, CancellationToken cancellationToken = default)
     {
@@ -128,10 +128,10 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory, 
     {
         entry.Date = input.Date!.Value;
         entry.Category = input.Category!.Value;
-        entry.Title = input.Title!.Trim();
+        entry.Title = input.Title.TrimToNull();
         entry.Amount = input.Amount!.Value;
         entry.Odometer = input.Odometer;
-        entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        entry.Notes = input.Notes.TrimToNull();
         entry.FollowsEntryId = input.FollowsEntryId;
         entry.NextDueDate = entry.Category == EntryCategory.Inspection ? input.NextDueDate : null;
 

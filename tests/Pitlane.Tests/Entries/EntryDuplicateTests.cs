@@ -53,4 +53,14 @@ public sealed class EntryDuplicateTests
 
         Assert.Null(duplicate.FollowsEntryId);
     }
+
+    [Fact]
+    public void A_duplicate_of_an_untitled_entry_is_untitled()
+    {
+        var tax = new Entry { Id = 44, CarId = 7, Date = new DateOnly(2025, 4, 1), Category = EntryCategory.Tax, Amount = 140m };
+
+        var duplicate = EntryInput.DuplicateOf(tax, Today);
+
+        Assert.Null(duplicate.Title);
+    }
 }

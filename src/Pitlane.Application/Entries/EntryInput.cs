@@ -13,7 +13,7 @@ public sealed class EntryInput
     [Required(ErrorMessage = "Pick a category.")]
     public EntryCategory? Category { get; set; }
 
-    [Required(AllowEmptyStrings = false, ErrorMessage = "Give the entry a title.")]
+    /// <summary>Optional; empty or whitespace-only is saved as no title.</summary>
     [StringLength(TitleMaxLength)]
     public string? Title { get; set; }
 

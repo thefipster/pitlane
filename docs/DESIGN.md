@@ -133,7 +133,7 @@ desktop (≥ 720px content width)          phone
 ```
 
 - Grid: day | spine | body. The spine node is a ring in the category colour.
-- Body: title (with an attachment count), secondary line (odometer, quantity/partial, "follow-up of …"), amount right-aligned in the display face, category name under it (hidden on phone).
+- Body: title (with an attachment count; an untitled entry shows its category name), secondary line (odometer, quantity/partial, "follow-up of …"), amount right-aligned in the display face, category name under it (hidden on phone).
 - **Follow-up threads**: rows in a thread get a faint violet tint, and a vertical violet line with dots links them in the right gutter. The root row carries "Thread of N entries, <total> in total" and opens the thread view.
 - Filter by category through a "Show: All categories" control.
 
@@ -150,6 +150,7 @@ desktop (≥ 720px content width)          phone
 - A derived line under it ("That's 1,80 € per litre, 0,01 € more than last time.") as an instant check for typos.
 - Category as a row of pills; the selected one is inverted (text colour background).
 - Then Date and Odometer, Full tank switch, Title, Follows (searchable), Notes, Receipts (thumbnails plus an add tile).
+- Title is optional (no required marker); its placeholder is the selected category name and follows category changes.
 - **Odometer warning** inline under the field in yellow, non-blocking: "87.142 km is lower than the 87.412 km logged on 08.12.2026. Check for a typo; you can still save."
 - Phone: the Cancel / Save entry bar sticks to the bottom.
 

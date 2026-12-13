@@ -16,7 +16,11 @@ public class Entry
 
     public EntryCategory Category { get; set; }
 
-    public required string Title { get; set; }
+    /// <summary>Optional; <c>null</c> when the entry has no title. Show <see cref="DisplayTitle"/> instead.</summary>
+    public string? Title { get; set; }
+
+    /// <summary>The title to show: <see cref="Title"/>, or the category name for an untitled entry. Never stored.</summary>
+    public string DisplayTitle => Title ?? Category.DisplayName();
 
     /// <summary><c>0</c> and negative amounts are allowed.</summary>
     public decimal Amount { get; set; }

@@ -69,6 +69,23 @@ public sealed class CsvExportServiceTests : IAsyncLifetime
 
         Assert.Equal($"{id};Golf;2026-03-05;Repair;Brakes;1234.50;81200;;;;;;", lines[1]);
     }
+
+    [Fact]
+    public async Task An_untitled_entry_leaves_the_title_empty()
+    {
+        var golf = await _cars.CreateAsync(new CarInput { Name = "Golf" });
+        var id = await _entries.AddAsync(golf, new EntryInput
+        {
+            Date = new DateOnly(2026, 4, 1),
+            Category = EntryCategory.Tax,
+            Amount = 140m,
+        });
+
+        var lines = await ExportLinesAsync();
+
+        Assert.Equal($"{id};Golf;2026-04-01;Tax;;140.00;;;;;;;", lines[1]);
+    }
+
     [Fact]
     public async Task Values_with_semicolons_quotes_or_line_breaks_are_quoted()
     {

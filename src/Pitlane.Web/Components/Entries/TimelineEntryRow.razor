@@ -5,7 +5,7 @@
     <span class="tl-day">@Row.Entry.Date.Day.ToString("00", Format.Culture)</span>
     <span class="tl-spine" aria-hidden="true"></span>
     <span class="tl-body">
-        <a class="tl-title" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")">@Row.Entry.Title@if (Row.AttachmentCount > 0)
+        <a class="tl-title" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")">@Row.Entry.DisplayTitle@if (Row.AttachmentCount > 0)
             {
                 <span class="tl-attachments" title="@AttachmentsLabel" aria-label="@AttachmentsLabel">@Row.AttachmentCount</span>
             }</a>

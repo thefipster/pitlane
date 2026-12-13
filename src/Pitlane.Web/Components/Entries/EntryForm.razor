@@ -85,8 +85,8 @@
             }
 
             <div class="full">
-                <MudTextField T="string" @bind-Value="Model.Title" For="@(() => Model.Title)" Label="Title" Required="true"
-                              RequiredError="Give the entry a title." HelperText="Short description, e.g. TÜV main inspection" />
+                <MudTextField T="string" @bind-Value="Model.Title" For="@(() => Model.Title)" Label="Title"
+                              Placeholder="@Model.Category?.DisplayName()" HelperText="Short description, e.g. TÜV main inspection" />
             </div>
 
             <div class="full">
@@ -170,7 +170,7 @@
         _follows = _candidates.FirstOrDefault(e => e.Id == Model.FollowsEntryId);
     }
 
-    private string Describe(Entry entry) => $"{Format.Date(entry.Date)} · {entry.Title} · {Format.Money(entry.Amount)}";
+    private string Describe(Entry entry) => $"{Format.Date(entry.Date)} · {entry.DisplayTitle} · {Format.Money(entry.Amount)}";
 
     private void SetFollows(Entry? entry)
     {
