@@ -87,4 +87,16 @@ public class PitlaneFormatterTests
     {
         Assert.Equal("€", German.CurrencySymbol);
     }
+
+    [Fact]
+    public void Culture_for_widgets_keeps_culture_formats_but_english_month_and_day_names()
+    {
+        var culture = German.Culture;
+
+        Assert.Equal("13.12.2026", new DateTime(2026, 12, 13).ToString("d", culture));
+        Assert.Equal("1.234,56", 1234.56m.ToString("N2", culture));
+        Assert.Equal("1.234,56 €", 1234.56m.ToString("C", culture));
+        Assert.Equal("Sunday, December 13", new DateTime(2026, 12, 13).ToString("dddd, MMMM d", culture));
+        Assert.Equal("Sun Dec", new DateTime(2026, 12, 13).ToString("ddd MMM", culture));
+    }
 }

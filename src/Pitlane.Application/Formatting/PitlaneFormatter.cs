@@ -11,12 +11,19 @@ public sealed class PitlaneFormatter
     private readonly NumberFormatInfo _numbers;
     private readonly DateTimeFormatInfo _dates;
 
-    private PitlaneFormatter(CultureInfo culture, string currencySymbol)
+    private PitlaneFormatter(CultureInfo culture)
     {
-        _numbers = (NumberFormatInfo)culture.NumberFormat.Clone();
-        _numbers.CurrencySymbol = currencySymbol;
+        Culture = culture;
+        _numbers = culture.NumberFormat;
         _dates = culture.DateTimeFormat;
     }
+
+    /// <summary>
+    /// The configured culture with the configured currency symbol and English month and day names
+    /// (the UI language is English). Use it as the app culture so widgets such as date pickers and
+    /// numeric fields parse and display the same way as this formatter.
+    /// </summary>
+    public CultureInfo Culture { get; }
 
     public const string DefaultCurrency = "EUR";
     public const string DefaultCulture = "de-DE";
@@ -28,8 +35,22 @@ public sealed class PitlaneFormatter
     public static PitlaneFormatter Create(string? currency, string? culture)
     {
         var currencyCode = string.IsNullOrWhiteSpace(currency) ? DefaultCurrency : currency.Trim();
-        var cultureInfo = CultureInfo.GetCultureInfo(string.IsNullOrWhiteSpace(culture) ? DefaultCulture : culture.Trim());
-        return new PitlaneFormatter(cultureInfo, CurrencySymbolFor(currencyCode, cultureInfo));
+        var baseCulture = CultureInfo.GetCultureInfo(string.IsNullOrWhiteSpace(culture) ? DefaultCulture : culture.Trim());
+
+        var configured = new CultureInfo(baseCulture.Name, useUserOverride: false);
+        configured.NumberFormat.CurrencySymbol = CurrencySymbolFor(currencyCode, baseCulture);
+
+        var english = CultureInfo.InvariantCulture.DateTimeFormat;
+        var dates = configured.DateTimeFormat;
+        dates.MonthNames = english.MonthNames;
+        dates.MonthGenitiveNames = english.MonthNames;
+        dates.AbbreviatedMonthNames = english.AbbreviatedMonthNames;
+        dates.AbbreviatedMonthGenitiveNames = english.AbbreviatedMonthNames;
+        dates.DayNames = english.DayNames;
+        dates.AbbreviatedDayNames = english.AbbreviatedDayNames;
+        dates.ShortestDayNames = english.ShortestDayNames;
+
+        return new PitlaneFormatter(CultureInfo.ReadOnly(configured));
     }
 
     /// <summary>
@@ -72,8 +93,8 @@ public sealed class PitlaneFormatter
     public string Km(int kilometres) => kilometres.ToString("N0", _numbers) + " km";
 
     /// <summary>English month name for a month number (1–12), e.g. <c>December</c>. The UI language is English.</summary>
-    public string MonthName(int month) => CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month);
+    public string MonthName(int month) => _dates.GetMonthName(month);
 
     /// <summary>English abbreviated month name for a month number (1–12), e.g. <c>Dec</c>.</summary>
-    public string MonthShortName(int month) => CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(month);
+    public string MonthShortName(int month) => _dates.GetAbbreviatedMonthName(month);
 }
