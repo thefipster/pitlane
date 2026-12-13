@@ -13,7 +13,8 @@ public sealed class SqliteInMemoryDatabase : IAsyncDisposable
 {
     private readonly SqliteConnection _anchor;
 
-    public SqliteInMemoryDatabase()
+    /// <param name="clock">The app clock to use instead of the system clock, for tests that depend on "today".</param>
+    public SqliteInMemoryDatabase(TimeProvider? clock = null)
     {
         var connectionString = new SqliteConnectionStringBuilder
         {
@@ -27,7 +28,13 @@ public sealed class SqliteInMemoryDatabase : IAsyncDisposable
 
         AttachmentsDirectory = Path.Combine(Path.GetTempPath(), "pitlane-tests", Guid.NewGuid().ToString("N"), "attachments");
 
-        Services = new ServiceCollection()
+        var services = new ServiceCollection();
+        if (clock is not null)
+        {
+            services.AddSingleton(clock);
+        }
+
+        Services = services
             .AddPitlaneApplication(connectionString, AttachmentsDirectory)
             .BuildServiceProvider(validateScopes: true);
     }

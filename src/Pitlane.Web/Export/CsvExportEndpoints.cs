@@ -1,3 +1,4 @@
+using Pitlane.Application;
 using Pitlane.Application.Export;
 
 namespace Pitlane.Web.Export;
@@ -16,7 +17,7 @@ public static class CsvExportEndpoints
         endpoints.MapGet("/" + Url, async (CsvExportService export, TimeProvider clock, HttpContext http, CancellationToken cancellationToken) =>
         {
             var bytes = await export.ExportAsync(cancellationToken);
-            var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+            var today = clock.Today();
             http.Response.Headers.CacheControl = "no-store";
             return Results.File(bytes, CsvExportService.ContentType + "; charset=utf-8", CsvExportService.FileName(today));
         });

@@ -26,7 +26,7 @@ public sealed class CarStatisticsService(IDbContextFactory<PitlaneDbContext> dbF
             .ToList();
 
         var unit = car.FuelType.QuantityUnit();
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var today = clock.Today();
         var total = entries.Sum(e => e.Amount);
         var net = total - (car.SalePrice ?? 0m);
 

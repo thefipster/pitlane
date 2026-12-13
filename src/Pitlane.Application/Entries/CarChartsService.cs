@@ -25,7 +25,7 @@ public sealed class CarChartsService(IDbContextFactory<PitlaneDbContext> dbFacto
             .ThenBy(e => e.Id)
             .ToList();
 
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var today = clock.Today();
         var unit = car.FuelType.QuantityUnit();
         return new CarCharts(
             unit,

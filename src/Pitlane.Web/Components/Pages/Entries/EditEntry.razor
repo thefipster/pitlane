@@ -7,7 +7,7 @@
 <PageTitle>Edit entry · Pitlane</PageTitle>
 <SectionContent SectionName="@MainLayout.TopBarTitle">@(_car?.Name ?? "Entry")</SectionContent>
 
-@if (_loaded && (_car is null || _entry is null))
+@if (_loaded && (_car is null || _input is null))
 {
     <div class="page-head">
         <div>
@@ -17,7 +17,7 @@
         <a class="btn secondary" href="@($"cars/{CarId}")">Back to the timeline</a>
     </div>
 }
-else if (_car is not null && _entry is not null && _input is not null && _checks is not null)
+else if (_car is not null && _input is not null && _checks is not null)
 {
     <div class="page-head">
         <div>
@@ -50,7 +50,6 @@ else if (_car is not null && _entry is not null && _input is not null && _checks
     [Parameter] public int EntryId { get; set; }
 
     private Car? _car;
-    private Entry? _entry;
     private EntryInput? _input;
     private EntryFormContext? _checks;
     private bool _loaded;
@@ -61,14 +60,9 @@ else if (_car is not null && _entry is not null && _input is not null && _checks
     protected override async Task OnParametersSetAsync()
     {
         _car = await Cars.GetAsync(CarId);
-        _entry = await Entries.GetAsync(EntryId);
-        if (_entry is not null && _entry.CarId != CarId)
-        {
-            _entry = null;
-        }
-
-        _input = _entry is null ? null : EntryInput.From(_entry);
-        _checks = _entry is null ? null : await EntryForms.GetAsync(CarId, EntryId);
+        var start = await EntryForms.GetEditAsync(CarId, EntryId);
+        _input = start?.Input;
+        _checks = start?.Checks;
         _confirmDelete = false;
         _loaded = true;
     }
