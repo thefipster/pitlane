@@ -1,5 +1,9 @@
+using System.Globalization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Localization;
+using MudBlazor.Services;
 using Pitlane.Application;
+using Pitlane.Application.Formatting;
 using Pitlane.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,10 +11,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddMudServices();
+
+// Money/number/date formatting: PITLANE_CURRENCY (ISO code, default EUR) and PITLANE_CULTURE (default de-DE).
+builder.Services.AddPitlaneFormatting(builder.Configuration["PITLANE_CURRENCY"], builder.Configuration["PITLANE_CULTURE"]);
 
 // Database file: /data/pitlane.db in the container; override with PITLANE_DB_PATH (relative paths resolve against the content root).
 var databasePath = builder.Configuration["PITLANE_DB_PATH"] is { Length: > 0 } configured ? configured : "/data/pitlane.db";
-builder.Services.AddPitlaneApplication(ServiceCollectionExtensions.SqliteConnectionStringForFile(Path.Combine(builder.Environment.ContentRootPath, databasePath)));
+builder.Services.AddPitlaneApplication(Pitlane.Application.ServiceCollectionExtensions.SqliteConnectionStringForFile(Path.Combine(builder.Environment.ContentRootPath, databasePath)));
 
 // Keep data-protection keys (antiforgery, auth cookies) next to the database so they survive container recreation.
 builder.Services.AddDataProtection()
@@ -29,6 +37,18 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+// One app culture for every request and circuit: configured number/date formats, English month and day names.
+var appCulture = app.Services.GetRequiredService<PitlaneFormatter>().Culture;
+CultureInfo.DefaultThreadCurrentCulture = appCulture;
+CultureInfo.DefaultThreadCurrentUICulture = appCulture;
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(appCulture),
+    SupportedCultures = [appCulture],
+    SupportedUICultures = [appCulture],
+    RequestCultureProviders = [],
+});
 
 app.UseAntiforgery();
 
