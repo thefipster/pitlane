@@ -25,4 +25,7 @@ public class Entry
     public int? Odometer { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>The earlier entry of the same car this one follows up on (SPEC §2.3), if any.</summary>
+    public int? FollowsEntryId { get; set; }
 }

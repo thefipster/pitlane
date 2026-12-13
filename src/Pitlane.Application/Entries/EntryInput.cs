@@ -26,6 +26,9 @@ public sealed class EntryInput
 
     public string? Notes { get; set; }
 
+    /// <summary>The entry this one follows up on: same car, any date, no cycles (SPEC §2.3).</summary>
+    public int? FollowsEntryId { get; set; }
+
     /// <summary>Pre-fills the form with a stored entry.</summary>
     public static EntryInput From(Entry entry) => new()
     {
@@ -35,5 +38,6 @@ public sealed class EntryInput
         Amount = entry.Amount,
         Odometer = entry.Odometer,
         Notes = entry.Notes,
+        FollowsEntryId = entry.FollowsEntryId,
     };
 }

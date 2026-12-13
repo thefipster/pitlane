@@ -21,4 +21,25 @@ public sealed record TimelineRow(Entry Entry)
 {
     /// <summary>Negative amounts are credits: shown in green, they reduce totals.</summary>
     public bool IsCredit => Entry.Amount < 0;
+
+    /// <summary>Title of the entry this one follows up on ("follow-up of …"), if any.</summary>
+    public string? FollowsTitle { get; init; }
+
+    /// <summary>Set on the root row of a thread of two or more entries: "Thread of N entries, … in total".</summary>
+    public ThreadSummary? ThreadSummary { get; init; }
+
+    /// <summary>How the violet thread trace passes this row in the right gutter.</summary>
+    public ThreadTrace Trace { get; init; } = ThreadTrace.None;
+}
+
+/// <summary>A thread's size and total cost (credits included), shown on its root row. Opens the thread view.</summary>
+public sealed record ThreadSummary(int RootEntryId, int Count, decimal Total);
+
+/// <summary>
+/// The thread trace at one timeline row: a dot if the row is in a thread, and the line joining the rows of a
+/// thread running up and/or down from it (also through unrelated rows lying between thread members).
+/// </summary>
+public sealed record ThreadTrace(bool IsMember, bool LineAbove, bool LineBelow)
+{
+    public static readonly ThreadTrace None = new(false, false, false);
 }

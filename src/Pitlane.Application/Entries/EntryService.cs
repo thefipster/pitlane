@@ -26,6 +26,8 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
             throw new CarNotFoundException(carId);
         }
 
+        await ValidateFollowUpAsync(db, carId, entryId: null, input.FollowsEntryId, cancellationToken);
+
         var entry = new Entry { CarId = carId, Title = "" };
         Apply(input, entry);
         db.Set<Entry>().Add(entry);
@@ -44,13 +46,14 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var entry = await FindAsync(db, id, cancellationToken);
+        await ValidateFollowUpAsync(db, entry.CarId, entry.Id, input.FollowsEntryId, cancellationToken);
         Apply(input, entry);
         await db.SaveChangesAsync(cancellationToken);
 
         Changed?.Invoke(entry.CarId);
     }
 
-    /// <summary>Deletes an entry.</summary>
+    /// <summary>Deletes an entry. Its follow-ups are kept and unlinked (SPEC §2.3).</summary>
     /// <exception cref="EntryNotFoundException">There is no entry with this id.</exception>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -77,6 +80,42 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
         Validator.ValidateObject(input, new ValidationContext(input), validateAllProperties: true);
     }
 
+    /// <summary>
+    /// Checks a follow-up link (SPEC §2.3): the target must exist, belong to the same car and must not
+    /// (transitively) follow the entry itself.
+    /// </summary>
+    private static async Task ValidateFollowUpAsync(
+        PitlaneDbContext db, int carId, int? entryId, int? followsEntryId, CancellationToken cancellationToken)
+    {
+        if (followsEntryId is not { } targetId)
+        {
+            return;
+        }
+
+        // The links of one car are few; load them all and walk up from the target in memory.
+        var links = await db.Set<Entry>().AsNoTracking()
+            .Where(e => e.CarId == carId)
+            .Select(e => new { e.Id, e.FollowsEntryId })
+            .ToDictionaryAsync(e => e.Id, e => e.FollowsEntryId, cancellationToken);
+
+        if (!links.ContainsKey(targetId))
+        {
+            throw FollowUpError("An entry can only follow up on another entry of the same car.");
+        }
+
+        var visited = new HashSet<int>();
+        for (int? current = targetId; current is { } id && visited.Add(id); current = links.GetValueOrDefault(id))
+        {
+            if (id == entryId)
+            {
+                throw FollowUpError("An entry can't follow up on itself or on one of its own follow-ups.");
+            }
+        }
+    }
+
+    private static ValidationException FollowUpError(string message) =>
+        new(new ValidationResult(message, [nameof(EntryInput.FollowsEntryId)]), null, null);
+
     private static void Apply(EntryInput input, Entry entry)
     {
         entry.Date = input.Date!.Value;
@@ -85,5 +124,6 @@ public sealed class EntryService(IDbContextFactory<PitlaneDbContext> dbFactory)
         entry.Amount = input.Amount!.Value;
         entry.Odometer = input.Odometer;
         entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        entry.FollowsEntryId = input.FollowsEntryId;
     }
 }
