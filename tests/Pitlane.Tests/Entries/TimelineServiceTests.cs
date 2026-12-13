@@ -109,4 +109,31 @@ public sealed class TimelineServiceTests : IAsyncLifetime
 
         Assert.Equal(["Golf tank"], timeline.Entries.Select(r => r.Entry.Title));
     }
+
+    [Fact]
+    public async Task Filtering_by_a_category_shows_only_that_categorys_entries_and_their_totals()
+    {
+        await Add(_golf, 2026, 4, 2, "Full tank", 70m);
+        await Add(_golf, 2026, 4, 9, "Oil change", 120m, EntryCategory.Maintenance);
+        await Add(_golf, 2026, 2, 1, "Full tank", 65m);
+        await Add(_golf, 2025, 11, 5, "Tyre swap", 40m, EntryCategory.Maintenance);
+
+        var timeline = await _timeline.GetAsync(_golf, EntryCategory.FuelCharging);
+
+        Assert.Equal([new DateOnly(2026, 4, 2), new DateOnly(2026, 2, 1)], timeline.Entries.Select(r => r.Entry.Date));
+        var year = Assert.Single(timeline.Years);
+        Assert.Equal(135m, year.Total);
+        Assert.Equal(70m, year.Months[0].Total);
+    }
+
+    [Fact]
+    public async Task Without_a_category_filter_the_timeline_shows_all_categories()
+    {
+        await Add(_golf, 2026, 4, 2, "Full tank", 70m);
+        await Add(_golf, 2026, 4, 9, "Oil change", 120m, EntryCategory.Maintenance);
+
+        var timeline = await _timeline.GetAsync(_golf, category: null);
+
+        Assert.Equal(["Oil change", "Full tank"], timeline.Entries.Select(r => r.Entry.Title));
+    }
 }
