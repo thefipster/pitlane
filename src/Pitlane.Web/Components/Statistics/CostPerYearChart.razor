@@ -1,0 +1,71 @@
+@inject PitlaneFormatter Format
+
+@* Cost per year: one bar per calendar year, current year in --trace; a purchase year far above the rest
+   is cut at the top of the axis and drawn broken, with its amount on it. *@
+<svg class="chart" viewBox="0 0 @Svg.N(W) @Svg.N(H)" role="img" aria-label="@Summary()">
+    @foreach (var tick in Years.Ticks)
+    {
+        var y = Y(tick);
+        <g aria-hidden="true">
+            <line x1="@Svg.N(L)" x2="@Svg.N(W - R)" y1="@Svg.N(y)" y2="@Svg.N(y)" class="grid" />
+            <text x="@Svg.N(L - 6)" y="@Svg.N(y + 4)" text-anchor="end">@Compact(tick)</text>
+        </g>
+    }
+    @for (var i = 0; i < Years.Years.Count; i++)
+    {
+        var year = Years.Years[i];
+        var slot = (W - L - R) / Years.Years.Count;
+        var x = L + i * slot + slot * .2;
+        var width = slot * .6;
+        var top = Y(Math.Clamp(year.Amount, 0m, Years.Scale));
+        <g>
+            <rect x="@Svg.N(x)" y="@Svg.N(top)" width="@Svg.N(width)" height="@Svg.N(T + Ih - top)" rx="2"
+                  class="@(year.Year == Years.CurrentYear ? "bar current" : "bar")">
+                <title>@($"{year.Year}: {Format.Money(year.Amount)}{(year.IncludesPurchase ? ", including the purchase" : "")}")</title>
+            </rect>
+            @if (Years.IsBroken(year))
+            {
+                <g aria-hidden="true">
+                    <path d="@Break(x, width)" class="break" />
+                    <text x="@Svg.N(x + width / 2)" y="@Svg.N(T + 32)" text-anchor="middle" class="over">@Compact(year.Amount)</text>
+                </g>
+            }
+            <text x="@Svg.N(x + width / 2)" y="@Svg.N(H - 5)" text-anchor="middle" aria-hidden="true">@YearLabel(year.Year)</text>
+        </g>
+    }
+</svg>
+
+@code {
+    private const double W = 320, H = 200, L = 34, R = 6, T = 10, B = 22, Ih = H - T - B;
+
+    [Parameter, EditorRequired] public YearCosts Years { get; set; } = null!;
+
+    private static string Break(double x, double width) =>
+        $"M{Svg.N(x - 2)} {Svg.N(T + 10)} l{Svg.N(width + 4)} -6 M{Svg.N(x - 2)} {Svg.N(T + 16)} l{Svg.N(width + 4)} -6";
+
+    private double Y(decimal value) => T + Ih - (double)(value / Years.Scale) * Ih;
+
+    /// <summary>Axis and break labels: <c>2k</c>, <c>14,5k</c> from a thousand up, whole amounts below.</summary>
+    private string Compact(decimal value)
+    {
+        if (Math.Abs(value) < 1000m)
+        {
+            return Format.Number(value);
+        }
+
+        var thousands = Math.Round(value / 1000m, 1);
+        return Format.Number(thousands, thousands % 1m == 0m ? 0 : 1) + "k";
+    }
+
+    private string YearLabel(int year) => Years.Years.Count > 5 ? $"'{year % 100:00}" : year.ToString();
+
+    private string Summary()
+    {
+        var first = Years.Years[0].Year;
+        var last = Years.Years[^1].Year;
+        var top = Years.Years.MaxBy(y => y.Amount)!;
+        var broken = Years.Years.Where(Years.IsBroken).Select(y => y.Year.ToString()).ToList();
+        var summary = $"Cost per year from {first} to {last}; highest {top.Year} at {Format.Money(top.Amount)}";
+        return broken.Count == 0 ? summary : $"{summary}, which includes the purchase and is drawn cut short";
+    }
+}

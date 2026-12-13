@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EntryThreadService>();
         services.AddScoped<CarTotalsService>();
         services.AddScoped<CarStatisticsService>();
+        services.AddScoped<CarChartsService>();
         services.AddScoped<EntryFormService>();
         services.AddScoped<InspectionDueService>();
         services.AddScoped<HomeOverviewService>();

@@ -45,3 +45,35 @@
 
     .kpi.big b { font-size: 46px; }
 }
+
+/* ---------- charts (#14) ---------- */
+.stats-disc { max-width: 420px; width: 100%; }
+
+/* Not enough data: a short sentence instead of the chart (SPEC §3.4). */
+.chart-why { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; max-width: 40ch; }
+
+.stats-lower {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 36px;
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+}
+
+.stats-lower h4 {
+    margin: 0 0 4px;
+    font-family: var(--board);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.stats-lower p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 720px) {
+    .stats-disc { max-width: 340px; margin: 0 auto; }
+
+    .stats-lower { gap: 28px; margin-top: 32px; }
+}
