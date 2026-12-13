@@ -19,7 +19,7 @@ else if (_car is not null)
         </div>
     </div>
 
-    <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync">
+    <EntryForm Model="_input" CarId="CarId" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync">
         <Receipts><EntryReceipts @ref="_receipts" /></Receipts>
     </EntryForm>
 }

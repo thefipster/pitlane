@@ -39,4 +39,18 @@ public sealed class EntryDuplicateTests
 
         Assert.Equal(Today, duplicate.Date);
     }
+
+    [Fact]
+    public void A_duplicate_does_not_copy_the_follow_up_link()
+    {
+        var repair = new Entry
+        {
+            Id = 43, CarId = 7, Date = new DateOnly(2025, 12, 8), Category = EntryCategory.Repair,
+            Title = "Brake discs", Amount = 412.80m, FollowsEntryId = 42,
+        };
+
+        var duplicate = EntryInput.DuplicateOf(repair, Today);
+
+        Assert.Null(duplicate.FollowsEntryId);
+    }
 }

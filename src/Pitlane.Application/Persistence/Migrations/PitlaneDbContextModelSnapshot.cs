@@ -127,6 +127,9 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("FollowsEntryId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly?>("NextDueDate")
                         .HasColumnType("TEXT");
 
@@ -142,6 +145,8 @@ namespace Pitlane.Application.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FollowsEntryId");
 
                     b.HasIndex("CarId", "Date");
 
@@ -166,6 +171,11 @@ namespace Pitlane.Application.Persistence.Migrations
                         .HasForeignKey("CarId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Pitlane.Application.Entries.Entry", null)
+                        .WithMany()
+                        .HasForeignKey("FollowsEntryId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Car");
                 });

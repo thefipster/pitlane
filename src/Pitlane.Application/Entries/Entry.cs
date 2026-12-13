@@ -26,6 +26,9 @@ public class Entry
 
     public string? Notes { get; set; }
 
+    /// <summary>The earlier entry of the same car this one follows up on (SPEC §2.3), if any.</summary>
+    public int? FollowsEntryId { get; set; }
+
     /// <summary>When the next inspection is due. Only set on <see cref="EntryCategory.Inspection"/> entries.</summary>
     public DateOnly? NextDueDate { get; set; }
 }
