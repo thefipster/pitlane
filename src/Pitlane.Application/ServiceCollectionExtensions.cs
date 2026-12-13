@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Pitlane.Application.Formatting;
 using Pitlane.Application.Persistence;
 
 namespace Pitlane.Application;
@@ -11,6 +12,16 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddPitlaneApplication(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<PitlaneDbContext>(options => options.UseSqlite(connectionString));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the shared <see cref="PitlaneFormatter"/> for the configured currency (<c>PITLANE_CURRENCY</c>)
+    /// and culture (<c>PITLANE_CULTURE</c>); blank values fall back to EUR and de-DE.
+    /// </summary>
+    public static IServiceCollection AddPitlaneFormatting(this IServiceCollection services, string? currency, string? culture)
+    {
+        services.AddSingleton(PitlaneFormatter.Create(currency, culture));
         return services;
     }
 
