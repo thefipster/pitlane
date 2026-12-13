@@ -1,0 +1,23 @@
+# Example compose file for running Pitlane.
+#   docker compose up -d
+# then open http://localhost:8080
+services:
+  pitlane:
+    build: .
+    image: pitlane:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Database (pitlane.db) and attachments live here. Back up this volume.
+      - pitlane-data:/data
+    environment:
+      # Optional. When set, the app asks for this password. Leave empty for no password.
+      PITLANE_PASSWORD: "${PITLANE_PASSWORD:-}"
+      # Currency for all amounts (ISO 4217 code). Default: EUR
+      PITLANE_CURRENCY: "${PITLANE_CURRENCY:-EUR}"
+      # Culture for number and date formatting. Default: de-DE
+      PITLANE_CULTURE: "${PITLANE_CULTURE:-de-DE}"
+
+volumes:
+  pitlane-data:
