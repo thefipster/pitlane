@@ -5,10 +5,24 @@
 
 <CarPage CarId="Id">
     <div class="tl-tools">
+        <div class="tl-filter">
+            <MudSelect T="EntryCategory?" Value="_category" ValueChanged="FilterAsync" Label="Show" Dense="true"
+                       ToStringFunc="@(c => c?.DisplayName() ?? AllCategories)">
+                <MudSelectItem T="EntryCategory?" Value="@((EntryCategory?)null)">@AllCategories</MudSelectItem>
+                @foreach (var category in Enum.GetValues<EntryCategory>())
+                {
+                    <MudSelectItem T="EntryCategory?" Value="@category">@category.DisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
         <a class="btn tl-add" href="@($"cars/{context.Id}/entries/new")">Add entry</a>
     </div>
 
-    @if (_timeline is { Years.Count: 0 })
+    @if (_timeline is { Years.Count: 0 } && _category is { } shown)
+    {
+        <p class="lede">No @shown.DisplayName() entries yet.</p>
+    }
+    else if (_timeline is { Years.Count: 0 })
     {
         <p class="lede">No entries yet. Add the purchase, fuel, repairs and other costs, and they appear here.</p>
     }
@@ -21,7 +35,12 @@
 @code {
     [Parameter] public int Id { get; set; }
 
+    private const string AllCategories = "All categories";
+
     private Timeline? _timeline;
+
+    /// <summary>The category filter; <c>null</c> shows all categories.</summary>
+    private EntryCategory? _category;
 
     protected override void OnInitialized()
     {
@@ -30,7 +49,13 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        _timeline = await TimelineQuery.GetAsync(Id);
+        _timeline = await TimelineQuery.GetAsync(Id, _category);
+    }
+
+    private async Task FilterAsync(EntryCategory? category)
+    {
+        _category = category;
+        _timeline = await TimelineQuery.GetAsync(Id, _category);
     }
 
     private void OnEntriesChanged(int carId)
@@ -42,7 +67,7 @@
 
         _ = InvokeAsync(async () =>
         {
-            _timeline = await TimelineQuery.GetAsync(Id);
+            _timeline = await TimelineQuery.GetAsync(Id, _category);
             StateHasChanged();
         });
     }

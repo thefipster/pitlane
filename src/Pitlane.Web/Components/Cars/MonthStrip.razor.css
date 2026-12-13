@@ -1,0 +1,25 @@
+.strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    align-items: end;
+    height: 92px;
+}
+
+.strip span { background: var(--faint); border-radius: 2px 2px 0 0; }
+
+.strip span.now { background: var(--trace); }
+
+.strip-x {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 12px;
+    color: var(--faint);
+    margin-top: 6px;
+    text-align: center;
+}
+
+@media (max-width: 720px) {
+    .strip { height: 56px; }
+}

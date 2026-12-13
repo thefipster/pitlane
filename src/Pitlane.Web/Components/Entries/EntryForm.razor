@@ -1,5 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @inject PitlaneFormatter Format
+@inject EntryThreadService Threads
 
 @*
     Add and edit form for an entry (DESIGN.md "Entry form"), in this order:
@@ -75,9 +76,24 @@
                 </div>
             }
 
+            @if (Model.Category == EntryCategory.Inspection)
+            {
+                <div class="full">
+                    <MudDatePicker @bind-Date="NextDueDate" Label="Next due date" Culture="Format.Culture"
+                                   HelperText="When the next inspection is due" />
+                </div>
+            }
+
             <div class="full">
                 <MudTextField T="string" @bind-Value="Model.Title" For="@(() => Model.Title)" Label="Title" Required="true"
                               RequiredError="Give the entry a title." HelperText="Short description, e.g. TÜV main inspection" />
+            </div>
+
+            <div class="full">
+                <MudAutocomplete T="Entry" Value="_follows" ValueChanged="SetFollows" SearchFunc="SearchFollowsAsync"
+                                 ToStringFunc="@(e => e is null ? null : Describe(e))" Label="Follows" Clearable="true"
+                                 ResetValueOnEmptyText="true" MaxItems="null" Placeholder="None. Search date, title or amount"
+                                 HelperText="The earlier entry this one follows up on, e.g. the failed inspection before a repair" />
             </div>
 
             <div class="full">
@@ -115,6 +131,12 @@
     /// <summary>Saves the entry; a <see cref="ValidationException"/> is shown on the form.</summary>
     [Parameter, EditorRequired] public Func<EntryInput, Task> OnSubmit { get; set; } = null!;
 
+    /// <summary>The car the entry belongs to; the Follows list offers its entries.</summary>
+    [Parameter, EditorRequired] public int CarId { get; set; }
+
+    /// <summary>The entry being edited, or <c>null</c> for a new one (its own follow-ups are not offered).</summary>
+    [Parameter] public int? EntryId { get; set; }
+
     /// <summary>More buttons below the action bar, e.g. Delete on the edit page.</summary>
     [Parameter] public RenderFragment? ExtraActions { get; set; }
 
@@ -126,18 +148,45 @@
 
     private OdometerWarning? OdometerCheck => Checks.CheckOdometer(Model.Date, Model.Odometer);
 
-    protected override void OnParametersSet()
+    private IReadOnlyList<Entry> _candidates = [];
+    private Entry? _follows;
+
+    protected override async Task OnParametersSetAsync()
     {
         if (_editContext?.Model != Model)
         {
             _editContext = new EditContext(Model);
         }
+
+        _candidates = await Threads.GetFollowUpCandidatesAsync(CarId, EntryId);
+        _follows = _candidates.FirstOrDefault(e => e.Id == Model.FollowsEntryId);
+    }
+
+    private string Describe(Entry entry) => $"{Format.Date(entry.Date)} · {entry.Title} · {Format.Money(entry.Amount)}";
+
+    private void SetFollows(Entry? entry)
+    {
+        _follows = entry;
+        Model.FollowsEntryId = entry?.Id;
+    }
+
+    private Task<IEnumerable<Entry>> SearchFollowsAsync(string? text, CancellationToken cancellationToken)
+    {
+        var terms = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var matches = _candidates.Where(e => terms.All(t => Describe(e).Contains(t, StringComparison.CurrentCultureIgnoreCase)));
+        return Task.FromResult(matches);
     }
 
     private DateTime? Date
     {
         get => Model.Date?.ToDateTime(TimeOnly.MinValue);
         set => Model.Date = value is { } date ? DateOnly.FromDateTime(date) : null;
+    }
+
+    private DateTime? NextDueDate
+    {
+        get => Model.NextDueDate?.ToDateTime(TimeOnly.MinValue);
+        set => Model.NextDueDate = value is { } date ? DateOnly.FromDateTime(date) : null;
     }
 
     private void PickCategory(EntryCategory category)

@@ -11,8 +11,8 @@ using Pitlane.Application.Persistence;
 namespace Pitlane.Application.Persistence.Migrations
 {
     [DbContext(typeof(PitlaneDbContext))]
-    [Migration("20261213101500_Ticket8_FuelFields")]
-    partial class Ticket8_FuelFields
+    [Migration("20261213101352_Ticket10_InspectionNextDue")]
+    partial class Ticket10_InspectionNextDue
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -93,17 +93,14 @@ namespace Pitlane.Application.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool?>("IsFullTank")
-                        .HasColumnType("INTEGER");
+                    b.Property<DateOnly?>("NextDueDate")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("Odometer")
                         .HasColumnType("INTEGER");
-
-                    b.Property<decimal?>("Quantity")
-                        .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()

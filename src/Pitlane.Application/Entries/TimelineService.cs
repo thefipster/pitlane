@@ -7,12 +7,20 @@ namespace Pitlane.Application.Entries;
 /// <summary>Reads a car's entries as a <see cref="Timeline"/>: reverse-chronological, grouped by year and month, with totals.</summary>
 public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactory)
 {
-    public async Task<Timeline> GetAsync(int carId, CancellationToken cancellationToken = default)
+    public Task<Timeline> GetAsync(int carId, CancellationToken cancellationToken = default) =>
+        GetAsync(carId, category: null, cancellationToken);
+
+    /// <summary>The timeline narrowed to one <paramref name="category"/>; <c>null</c> shows all categories. Totals cover the shown entries only.</summary>
+    public async Task<Timeline> GetAsync(int carId, EntryCategory? category, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var entries = await db.Set<Entry>().AsNoTracking()
-            .Where(e => e.CarId == carId)
-            .ToListAsync(cancellationToken);
+        var query = db.Set<Entry>().AsNoTracking().Where(e => e.CarId == carId);
+        if (category is { } only)
+        {
+            query = query.Where(e => e.Category == only);
+        }
+
+        var entries = await query.ToListAsync(cancellationToken);
         var fuelType = await db.Set<Car>().Where(c => c.Id == carId).Select(c => c.FuelType).FirstOrDefaultAsync(cancellationToken);
         var quantityUnit = fuelType.QuantityUnit();
 
@@ -23,7 +31,32 @@ public sealed class TimelineService(IDbContextFactory<PitlaneDbContext> dbFactor
             .Select(e => new TimelineRow(e) { QuantityUnit = quantityUnit })
             .ToList();
 
-        return Build(rows);
+        return Build(WithThreads(rows, entries));
+    }
+
+    /// <summary>Adds the follow-up display data: "follow-up of …", root summaries and the thread trace.</summary>
+    private static List<TimelineRow> WithThreads(List<TimelineRow> rows, List<Entry> entries)
+    {
+        var titles = entries.ToDictionary(e => e.Id, e => e.Title);
+        var index = rows.Select((r, i) => (r.Entry.Id, i)).ToDictionary(x => x.Id, x => x.i);
+        var threads = EntryThreads.All(entries);
+
+        var summaries = threads.ToDictionary(t => t.Root.Entry.Id, t => new ThreadSummary(t.Root.Entry.Id, t.Count, t.Total));
+        var members = threads.SelectMany(t => t.Nodes).Select(n => n.Entry.Id).ToHashSet();
+        var spans = threads
+            .Select(t => t.Nodes.Select(n => index[n.Entry.Id]).ToList())
+            .Select(i => (Top: i.Min(), Bottom: i.Max()))
+            .ToList();
+
+        return rows.Select((row, i) => row with
+        {
+            FollowsTitle = row.Entry.FollowsEntryId is { } followed ? titles.GetValueOrDefault(followed) : null,
+            ThreadSummary = summaries.GetValueOrDefault(row.Entry.Id),
+            Trace = new ThreadTrace(
+                IsMember: members.Contains(row.Entry.Id),
+                LineAbove: spans.Any(s => s.Top < i && i <= s.Bottom),
+                LineBelow: spans.Any(s => s.Top <= i && i < s.Bottom)),
+        }).ToList();
     }
 
     private static Timeline Build(IReadOnlyList<TimelineRow> rows)

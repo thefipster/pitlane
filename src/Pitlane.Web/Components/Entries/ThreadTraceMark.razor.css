@@ -1,0 +1,23 @@
+/* Sits in the right padding of .tl-body; the dot lines up with the spine node (top: 19px + 5.5px). */
+.trace { position: absolute; top: 0; bottom: 0; right: 14px; width: 2px; pointer-events: none; }
+
+.line { position: absolute; left: 0; width: 2px; background: var(--trace); }
+
+/* Rows are 0 apart, so the pieces join; above/below meet at the dot centre. */
+.line.above { top: 0; height: 25px; }
+
+.line.below { top: 25px; bottom: 0; }
+
+.dot {
+    position: absolute;
+    left: -4px;
+    top: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--trace);
+}
+
+@media (max-width: 720px) {
+    .trace { right: 10px; }
+}

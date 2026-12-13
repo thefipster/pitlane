@@ -1,16 +1,23 @@
 @inject PitlaneFormatter Format
 
 @* One timeline row: day | spine node in the category colour | body (title, details, amount, category). Opens the entry. *@
-<a class="tl-row" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")" style="--c: @CategoryStyle.ColorVar(Row.Entry.Category)">
+<div class="tl-row @(Row.Trace.IsMember ? "in-thread" : null)" style="--c: @CategoryStyle.ColorVar(Row.Entry.Category)">
     <span class="tl-day">@Row.Entry.Date.Day.ToString("00", Format.Culture)</span>
     <span class="tl-spine" aria-hidden="true"></span>
     <span class="tl-body">
-        <span class="tl-title">@Row.Entry.Title</span>
+        <a class="tl-title" href="@($"cars/{Row.Entry.CarId}/entries/{Row.Entry.Id}/edit")">@Row.Entry.Title</a>
         <span class="tl-amount @(Row.IsCredit ? "credit" : null)">@Format.Money(Row.Entry.Amount)</span>
         <span class="tl-details">@Details</span>
         <span class="tl-category">@Row.Entry.Category.DisplayName()</span>
+        @if (Row.ThreadSummary is { } thread)
+        {
+            <a class="tl-thread-tag" href="@($"cars/{Row.Entry.CarId}/entries/{thread.RootEntryId}/thread")">
+                Thread of @thread.Count entries, @Format.Money(thread.Total) in total
+            </a>
+        }
+        <ThreadTraceMark Trace="Row.Trace" />
     </span>
-</a>
+</div>
 
 @code {
     [Parameter, EditorRequired] public TimelineRow Row { get; set; } = null!;
@@ -33,6 +40,11 @@
         if (Row.Entry.IsFullTank == false)
         {
             yield return "partial";
+        }
+
+        if (Row.FollowsTitle is { } followed)
+        {
+            yield return $"follow-up of {followed}";
         }
     }
 }

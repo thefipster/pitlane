@@ -1,7 +1,10 @@
 .fleet { border-bottom: 1px solid var(--rule); }
 
 .car-row {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 28px;
+    align-items: end;
     padding: 26px 0;
     border-top: 1px solid var(--rule);
     color: inherit;
@@ -28,7 +31,7 @@
 .archived-toggle { padding-top: 14px; }
 
 @media (max-width: 720px) {
-    .car-row { padding: 20px 0; }
+    .car-row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 0; }
 
     .car-row-name { font-size: 50px; }
 }

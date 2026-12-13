@@ -1,10 +1,14 @@
 .tl-tools {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
     margin: 0 0 10px;
+}
+
+.tl-filter {
+    flex: 0 1 220px;
 }
 
 /* On a phone the car page's sticky Add entry button takes over. */
