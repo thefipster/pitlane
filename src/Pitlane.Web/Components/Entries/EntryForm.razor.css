@@ -1,11 +1,149 @@
-.entry-form { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
+/* Entry form (DESIGN.md "Entry form"). MudBlazor internals are reached with ::deep. */
+.entry-form { display: flex; flex-direction: column; max-width: 640px; }
 
-.entry-form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: end; }
+/* ---- pump block: two big display-face fields side by side ---- */
+.pump {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    background: var(--rule);
+    border-radius: 16px;
+    overflow: hidden;
+}
 
-.entry-form-error { color: var(--c-repair); margin: 0; }
+.pump.single { grid-template-columns: minmax(0, 1fr); }
 
-.entry-form-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.pump-cell { background: var(--panel); padding: 10px 18px 12px; }
 
+.pump-cell ::deep .mud-input-control { margin-top: 0; }
+
+.pump-cell ::deep .mud-input.mud-input-underline::before,
+.pump-cell ::deep .mud-input.mud-input-underline::after { border-bottom-color: transparent; }
+
+.pump-cell ::deep .mud-input.mud-input-underline:focus-within::after { border-bottom-color: var(--trace); }
+
+.pump-cell ::deep .mud-input-adornment-text {
+    font-family: var(--board);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--muted);
+}
+
+.derived { color: var(--muted); font-size: 14px; margin: 8px 2px 22px; min-height: 21px; }
+
+.derived ::deep b, .derived b { color: var(--text); font-weight: 600; }
+
+/* ---- category pills: the selected one is inverted ---- */
+.catpick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+
+.catpick button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.catpick button::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c);
+}
+
+.catpick button[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    font-weight: 600;
+}
+
+/* ---- field grid ---- */
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: end;
+}
+
+.fields > .full { grid-column: 1 / -1; }
+
+.warn ::deep .mud-input.mud-input-underline::before,
+.warn ::deep .mud-input.mud-input-underline::after { border-bottom-color: var(--c-inspection); }
+
+.warnmsg {
+    display: flex;
+    gap: 10px;
+    margin: -8px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--c-inspection);
+}
+
+.warnmsg::before {
+    content: "!";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--c-inspection);
+    color: var(--bg);
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.switch-row { border-bottom: 1.5px solid var(--rule); min-height: 48px; display: flex; align-items: center; }
+
+.switch-row > ::deep .mud-input-control,
+.switch-row ::deep .mud-input-control-input-container { width: 100%; }
+
+.switch-row ::deep .mud-switch { width: 100%; margin: 0; justify-content: space-between; }
+
+.switch-row ::deep .mud-switch .mud-typography { font-size: 17px; }
+
+.entry-form-error, .entry-form ::deep .entry-form-error { color: var(--c-repair); margin: 12px 0 0; font-size: 14px; }
+
+/* ---- actions ---- */
+.entry-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.entry-form-extra {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+}
+
+/* ---- phone: one column, save bar sticks to the bottom ---- */
 @media (max-width: 720px) {
-    .entry-form-pair { grid-template-columns: minmax(0, 1fr); }
+    .fields { grid-template-columns: minmax(0, 1fr); }
+
+    .pump-cell { padding: 8px 14px 10px; }
+
+    .entry-form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin-top: 16px;
+        padding: 12px 0;
+        background: var(--bg);
+        border-top: 1px solid var(--rule);
+    }
+
+    .entry-form-actions .btn { flex: 1; }
 }

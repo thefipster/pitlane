@@ -1,6 +1,7 @@
 @page "/cars/{CarId:int}/entries/{EntryId:int}/edit"
 @inject CarService Cars
 @inject EntryService Entries
+@inject EntryFormService EntryForms
 @inject NavigationManager Navigation
 
 <PageTitle>Edit entry · Pitlane</PageTitle>
@@ -16,7 +17,7 @@
         <a class="btn secondary" href="@($"cars/{CarId}")">Back to the timeline</a>
     </div>
 }
-else if (_car is not null && _entry is not null && _input is not null)
+else if (_car is not null && _entry is not null && _input is not null && _checks is not null)
 {
     <div class="page-head">
         <div>
@@ -25,7 +26,7 @@ else if (_car is not null && _entry is not null && _input is not null)
         </div>
     </div>
 
-    <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@TimelineHref" OnSubmit="SaveAsync">
+    <EntryForm Model="_input" Checks="_checks" SubmitLabel="Save entry" CancelHref="@TimelineHref" OnSubmit="SaveAsync">
         <ExtraActions>
             @if (_confirmDelete)
             {
@@ -48,6 +49,7 @@ else if (_car is not null && _entry is not null && _input is not null)
     private Car? _car;
     private Entry? _entry;
     private EntryInput? _input;
+    private EntryFormContext? _checks;
     private bool _loaded;
     private bool _confirmDelete;
 
@@ -63,6 +65,7 @@ else if (_car is not null && _entry is not null && _input is not null)
         }
 
         _input = _entry is null ? null : EntryInput.From(_entry);
+        _checks = _entry is null ? null : await EntryForms.GetAsync(CarId, EntryId);
         _confirmDelete = false;
         _loaded = true;
     }

@@ -6,3 +6,8 @@
     flex-wrap: wrap;
     margin: 0 0 10px;
 }
+
+/* On a phone the car page's sticky Add entry button takes over. */
+@media (max-width: 720px) {
+    .tl-add { display: none; }
+}

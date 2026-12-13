@@ -1,6 +1,7 @@
 @page "/cars/{CarId:int}/entries/new"
 @inject CarService Cars
 @inject EntryService Entries
+@inject EntryFormService EntryForms
 @inject NavigationManager Navigation
 
 <PageTitle>Add entry · Pitlane</PageTitle>
@@ -10,7 +11,7 @@
 {
     <CarMissing />
 }
-else if (_car is not null)
+else if (_car is not null && _checks is not null)
 {
     <div class="page-head">
         <div>
@@ -19,7 +20,7 @@ else if (_car is not null)
         </div>
     </div>
 
-    <EntryForm Model="_input" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync" />
+    <EntryForm Model="_input" Checks="_checks" SubmitLabel="Save entry" CancelHref="@($"cars/{CarId}")" OnSubmit="CreateAsync" />
 }
 
 @code {
@@ -27,19 +28,24 @@ else if (_car is not null)
 
     private Car? _car;
     private bool _loaded;
+    private EntryFormContext? _checks;
     private EntryInput _input = new();
 
     protected override async Task OnParametersSetAsync()
     {
         _car = await Cars.GetAsync(CarId);
+        _checks = await EntryForms.GetAsync(CarId);
         _input = NewEntryDefaults();
         _loaded = true;
     }
 
-    /// <summary>What a new entry starts with.</summary>
-    private static EntryInput NewEntryDefaults() => new()
+    /// <summary>What a new entry starts with: a fill-up at the pump today (SPEC §3.2 quick entry).</summary>
+    private EntryInput NewEntryDefaults() => new()
     {
         Date = DateOnly.FromDateTime(DateTime.Today),
+        Category = EntryCategory.FuelCharging,
+        Odometer = _checks?.LastOdometer,
+        IsFullTank = true,
     };
 
     private async Task CreateAsync(EntryInput input)
