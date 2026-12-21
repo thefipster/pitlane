@@ -1,0 +1,198 @@
+# Builds a release image from a git tag and pushes it to the Forgejo registry.
+# How to cut a release and the one-time setup: docs/RELEASING.md
+#
+# Started by hand, because nothing can start it: this repository is a pull mirror of GitHub, mirror
+# syncs fire no events, and GitHub can't reach the LAN. The run syncs the mirror itself, so the tag
+# doesn't have to be here yet when it starts.
+#
+# The workflow file comes from main, but everything it builds and every script it runs comes from
+# the tagged commit.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.2.3 or v1.2.3-rc1"
+        required: true
+        type: string
+
+env:
+  FORGEJO_HOST: git.thefipster.de
+  IMAGE: git.thefipster.de/felix/pitlane
+  REGISTRY_USER: felix
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: docker
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      sha: ${{ steps.plan.outputs.sha }}
+      image_tags: ${{ steps.plan.outputs.image_tags }}
+    steps:
+      # The input reaches scripts only through the environment. Written into a script with an
+      # expression, it would run as shell code.
+      - name: Validate the tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$TAG' is not v<major>.<minor>.<patch>[-prerelease]"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # This only queues the sync; the next step waits for the result.
+      - name: Sync the mirror
+        env:
+          API_TOKEN: ${{ secrets.REPOSITORY_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: token $API_TOKEN" \
+            "https://${FORGEJO_HOST}/api/v1/repos/${GITHUB_REPOSITORY}/mirror-sync"
+
+      - name: Wait for the tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          deadline=$((SECONDS + 600))
+          until git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::tag '$TAG' did not reach the mirror within 10 minutes; is it pushed to GitHub?"
+              exit 1
+            fi
+            echo "waiting for $TAG ..."
+            sleep 10
+          done
+          git fetch --force --tags origin '+refs/heads/main:refs/remotes/origin/main'
+
+      # A prerelease gets only its exact version. A final release also moves the rolling tags, even
+      # when an older version is released again.
+      - name: Plan the release
+        id: plan
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$TAG ($sha) is not on main"
+            exit 1
+          fi
+          version=${TAG#v}
+          image_tags=$version
+          if [[ "$version" != *-* ]]; then
+            image_tags="$version ${version%.*} ${version%%.*} latest"
+          fi
+          {
+            echo "version=$version"
+            echo "sha=$sha"
+            echo "image_tags=$image_tags"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    needs: plan
+    runs-on: docker
+    container:
+      image: ghcr.io/catthehacker/ubuntu:act-24.04
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: Checkout
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      # code.forgejo.org has no setup-dotnet action.
+      - name: Install the .NET SDK
+        run: |
+          set -euo pipefail
+          curl -sSL --fail https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          bash /tmp/dotnet-install.sh --jsonfile global.json --install-dir "$HOME/.dotnet"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+
+      - name: Cache NuGet packages
+        uses: https://code.forgejo.org/actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'dotnet-tools.json') }}
+          restore-keys: nuget-
+
+      - name: Restore
+        run: dotnet restore
+
+      # Judges the tagged packages by today's advisories.
+      - name: Check packages for vulnerabilities
+        run: bash ci/check-packages.sh
+
+      - name: Check formatting
+        run: dotnet format --no-restore --verify-no-changes
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test
+        run: bash ci/test.sh
+
+  image:
+    needs: [plan, test]
+    runs-on: docker
+    container:
+      # Has Node for the actions and the docker CLI. The runner mounts the host's Docker socket.
+      image: ghcr.io/catthehacker/ubuntu:act-24.04
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      REVISION: ${{ needs.plan.outputs.sha }}
+      IMAGE_TAGS: ${{ needs.plan.outputs.image_tags }}
+    steps:
+      - name: Checkout
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Build image
+        run: bash ci/build-image.sh "$IMAGE:$VERSION" "$VERSION" "$REVISION"
+
+      - name: Smoke test
+        run: bash ci/smoke-test-image.sh "$IMAGE:$VERSION"
+
+      - name: Scan for vulnerabilities
+        run: bash ci/scan-image.sh "$IMAGE:$VERSION" security-report
+
+      # Also for a rejected image, which is when the report matters most.
+      - name: Upload SBOM and vulnerability report
+        if: ${{ !cancelled() }}
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: security-${{ needs.plan.outputs.version }}
+          path: security-report
+          retention-days: 30
+          if-no-files-found: warn
+
+      # Pushes the image that was tested. Logging in this late keeps the token away from the steps
+      # above.
+      - name: Push image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          docker login "$FORGEJO_HOST" --username "$REGISTRY_USER" --password-stdin <<<"$REGISTRY_TOKEN"
+          echo "### Pushed" >> "$GITHUB_STEP_SUMMARY"
+          for tag in $IMAGE_TAGS; do
+            docker tag "$IMAGE:$VERSION" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+            echo "- \`$IMAGE:$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          done

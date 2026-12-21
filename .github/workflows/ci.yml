@@ -1,24 +1,64 @@
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  # Finds CVEs published after the last merge. GitHub pauses this in a public repository after 60
+  # days without activity.
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Both jobs are required checks on main, so renaming one means updating the branch protection.
+# The release workflow (.forgejo/workflows/release.yml) runs the same scripts from ci/.
+# Results go to the run summary; nothing is uploaded, to stay clear of the artifact storage limit.
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Restore
         run: dotnet restore
 
+      - name: Check formatting
+        run: dotnet format --no-restore --verify-no-changes
+
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --no-build --configuration Release
+        run: bash ci/test.sh
+
+      # Last, and even after a failure, so a new CVE doesn't hide the other results.
+      - name: Check packages for vulnerabilities
+        if: ${{ !cancelled() }}
+        run: bash ci/check-packages.sh
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: bash ci/build-image.sh pitlane:ci 0.0.0-ci "$GITHUB_SHA"
+
+      - name: Smoke test
+        run: bash ci/smoke-test-image.sh pitlane:ci
+
+      - name: Scan for vulnerabilities
+        run: bash ci/scan-image.sh pitlane:ci "$RUNNER_TEMP/security-report"
