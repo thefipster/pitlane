@@ -37,7 +37,12 @@ public sealed class EntryFormServiceTests : IAsyncLifetime
         EntryCategory category = EntryCategory.FuelCharging, int? carId = null) =>
         _entries.AddAsync(carId ?? _golf, new EntryInput
         {
-            Date = date, Category = category, Title = "Entry", Amount = amount, Odometer = odometer, Quantity = quantity,
+            Date = date,
+            Category = category,
+            Title = "Entry",
+            Amount = amount,
+            Odometer = odometer,
+            Quantity = quantity,
         });
 
     private async Task<EntryFormContext> Context(int? editing = null) =>

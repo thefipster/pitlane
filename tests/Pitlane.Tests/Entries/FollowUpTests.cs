@@ -38,13 +38,13 @@ public sealed class FollowUpTests : IAsyncLifetime
 
     private static EntryInput Input(
         string? title, decimal amount, int? follows = null, int day = 12, EntryCategory category = EntryCategory.Repair) => new()
-    {
-        Date = new DateOnly(2026, 9, day),
-        Category = category,
-        Title = title,
-        Amount = amount,
-        FollowsEntryId = follows,
-    };
+        {
+            Date = new DateOnly(2026, 9, day),
+            Category = category,
+            Title = title,
+            Amount = amount,
+            FollowsEntryId = follows,
+        };
 
     [Fact]
     public async Task An_entry_can_follow_up_on_an_entry_of_the_same_car()

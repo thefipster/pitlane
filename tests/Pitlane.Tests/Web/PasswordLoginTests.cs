@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 
@@ -99,7 +100,7 @@ public partial class PasswordLoginTests
 
         // Persistent (has an expiry) so it survives browser restarts, and lives for months.
         var authCookie = Assert.Single(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".Pitlane.Auth="));
-        var expires = DateTimeOffset.Parse(ExpiresAttribute().Match(authCookie).Groups[1].Value);
+        var expires = DateTimeOffset.Parse(ExpiresAttribute().Match(authCookie).Groups[1].Value, CultureInfo.InvariantCulture);
         Assert.True(expires > DateTimeOffset.UtcNow.AddDays(300), authCookie);
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);

@@ -93,10 +93,10 @@ public class PitlaneFormatterTests
     {
         var culture = German.Culture;
 
-        Assert.Equal("13.12.2026", new DateTime(2026, 12, 13).ToString("d", culture));
+        Assert.Equal("13.12.2026", new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Unspecified).ToString("d", culture));
         Assert.Equal("1.234,56", 1234.56m.ToString("N2", culture));
         Assert.Equal("1.234,56 €", 1234.56m.ToString("C", culture));
-        Assert.Equal("Sunday, December 13", new DateTime(2026, 12, 13).ToString("dddd, MMMM d", culture));
-        Assert.Equal("Sun Dec", new DateTime(2026, 12, 13).ToString("ddd MMM", culture));
+        Assert.Equal("Sunday, December 13", new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Unspecified).ToString("dddd, MMMM d", culture));
+        Assert.Equal("Sun Dec", new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Unspecified).ToString("ddd MMM", culture));
     }
 }

@@ -45,8 +45,13 @@ public sealed class EntryDuplicateTests
     {
         var repair = new Entry
         {
-            Id = 43, CarId = 7, Date = new DateOnly(2025, 12, 8), Category = EntryCategory.Repair,
-            Title = "Brake discs", Amount = 412.80m, FollowsEntryId = 42,
+            Id = 43,
+            CarId = 7,
+            Date = new DateOnly(2025, 12, 8),
+            Category = EntryCategory.Repair,
+            Title = "Brake discs",
+            Amount = 412.80m,
+            FollowsEntryId = 42,
         };
 
         var duplicate = EntryInput.DuplicateOf(repair, Today);

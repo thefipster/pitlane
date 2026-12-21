@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!-- A warning is a build error everywhere: IDE, dotnet build, CI and the release pipeline.
+         If a rule is wrong for a piece of code, suppress it there with a justification. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NuGet audit findings stay warnings: they appear when a CVE is published, not when somebody
+         changes code. CI has a separate step that fails on them. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

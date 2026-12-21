@@ -99,7 +99,10 @@
 
                 try
                 {
+                    // The 20 MB attachment limit is intended, and the file arrives over the Blazor circuit, not as a request body.
+#pragma warning disable S5693
                     await using var content = file.OpenReadStream(AttachmentTypes.MaxSizeBytes);
+#pragma warning restore S5693
                     if (EntryId is { } id)
                     {
                         await Attachments.AddAsync(id, file.Name, file.Size, content);

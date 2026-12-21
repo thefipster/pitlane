@@ -25,7 +25,9 @@ public class MigrationSmokeTests
     {
         await using var database = await new SqliteInMemoryDatabase().MigrateAsync();
 
-        await database.MigrateAsync();
+        var exception = await Record.ExceptionAsync(() => database.MigrateAsync());
+
+        Assert.Null(exception);
     }
 
     [Fact]
