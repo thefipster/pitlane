@@ -10,10 +10,15 @@ COPY src/Pitlane.Web/Pitlane.Web.csproj src/Pitlane.Web/
 RUN dotnet restore src/Pitlane.Web/Pitlane.Web.csproj
 
 COPY src/ src/
+# Set by ci/build-image.sh; a plain `docker build` gets the defaults.
+ARG VERSION=0.0.0-dev
+ARG REVISION=
 RUN dotnet publish src/Pitlane.Web/Pitlane.Web.csproj \
     --configuration Release \
     --no-restore \
-    --output /app
+    --output /app \
+    -p:Version="$VERSION" \
+    -p:SourceRevisionId="$REVISION"
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
