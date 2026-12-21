@@ -35,9 +35,8 @@ public sealed record HomeOverview(
             return $"Nothing spent in {Year} yet.";
         }
 
-        var cars = ActiveCarCount == 1
-            ? "on one car"
-            : $"across {(ActiveCarCount < SmallNumbers.Length ? SmallNumbers[ActiveCarCount] : ActiveCarCount.ToString(format.Culture))} cars";
+        var count = ActiveCarCount < SmallNumbers.Length ? SmallNumbers[ActiveCarCount] : ActiveCarCount.ToString(format.Culture);
+        var cars = ActiveCarCount == 1 ? "on one car" : $"across {count} cars";
         return $"{format.Money(SpentThisYear)} spent in {Year} {cars}.";
     }
 

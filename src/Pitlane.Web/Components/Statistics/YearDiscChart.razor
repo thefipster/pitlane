@@ -49,8 +49,15 @@
                $"L{Point(Inner, a1)} A{Svg.N(Inner)},{Svg.N(Inner)} 0 0 0 {Point(Inner, a0)}Z";
     }
 
-    private string SectorClass(int month) =>
-        month == Disc.HighestMonth ? "sector highest" : month == Disc.CurrentMonth ? "sector current" : "sector";
+    private string SectorClass(int month)
+    {
+        if (month == Disc.HighestMonth)
+        {
+            return "sector highest";
+        }
+
+        return month == Disc.CurrentMonth ? "sector current" : "sector";
+    }
 
     private string Summary()
     {
