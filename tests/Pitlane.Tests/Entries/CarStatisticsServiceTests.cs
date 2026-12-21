@@ -47,14 +47,23 @@ public sealed class CarStatisticsServiceTests : IAsyncLifetime
     private Task<int> Cost(int carId, DateOnly date, decimal amount, EntryCategory category = EntryCategory.Other, int? odometer = null) =>
         _entries.AddAsync(carId, new EntryInput
         {
-            Date = date, Category = category, Title = "Cost", Amount = amount, Odometer = odometer,
+            Date = date,
+            Category = category,
+            Title = "Cost",
+            Amount = amount,
+            Odometer = odometer,
         });
 
     private Task<int> Fill(int carId, DateOnly date, decimal amount, decimal? quantity, bool full, int? odometer) =>
         _entries.AddAsync(carId, new EntryInput
         {
-            Date = date, Category = EntryCategory.FuelCharging, Title = full ? "Full tank" : "Partial",
-            Amount = amount, Quantity = quantity, IsFullTank = full, Odometer = odometer,
+            Date = date,
+            Category = EntryCategory.FuelCharging,
+            Title = full ? "Full tank" : "Partial",
+            Amount = amount,
+            Quantity = quantity,
+            IsFullTank = full,
+            Odometer = odometer,
         });
 
     [Fact]

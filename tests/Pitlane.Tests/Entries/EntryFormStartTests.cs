@@ -38,8 +38,12 @@ public sealed class EntryFormStartTests : IAsyncLifetime
     private Task<int> Repair(int carId, int odometer) =>
         _entries.AddAsync(carId, new EntryInput
         {
-            Date = new DateOnly(2026, 9, 19), Category = EntryCategory.Repair, Title = "Front brake discs",
-            Amount = 412.80m, Odometer = odometer, Notes = "Both sides",
+            Date = new DateOnly(2026, 9, 19),
+            Category = EntryCategory.Repair,
+            Title = "Front brake discs",
+            Amount = 412.80m,
+            Odometer = odometer,
+            Notes = "Both sides",
         });
 
     [Fact]

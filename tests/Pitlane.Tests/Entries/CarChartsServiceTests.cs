@@ -50,8 +50,12 @@ public sealed class CarChartsServiceTests : IAsyncLifetime
     private Task<int> Fill(int carId, DateOnly date, decimal amount, decimal? quantity) =>
         _entries.AddAsync(carId, new EntryInput
         {
-            Date = date, Category = EntryCategory.FuelCharging, Title = "Fill",
-            Amount = amount, Quantity = quantity, IsFullTank = true,
+            Date = date,
+            Category = EntryCategory.FuelCharging,
+            Title = "Fill",
+            Amount = amount,
+            Quantity = quantity,
+            IsFullTank = true,
         });
 
     [Fact]

@@ -106,7 +106,10 @@ public sealed class CarTotalsServiceTests : IAsyncLifetime
 
         await _entries.UpdateAsync(kept, new EntryInput
         {
-            Date = new DateOnly(2025, 3, 1), Category = EntryCategory.Other, Title = "Cost", Amount = 80.00m,
+            Date = new DateOnly(2025, 3, 1),
+            Category = EntryCategory.Other,
+            Title = "Cost",
+            Amount = 80.00m,
         });
         await _entries.DeleteAsync(removed);
 
