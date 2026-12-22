@@ -27,7 +27,6 @@ public sealed class AttachmentStoreTests : IDisposable
         {
             $"..{separator}pitlane.db",
             $"1{separator}..{separator}..{separator}pitlane.db",
-            "../pitlane.db",
             Path.Combine(systemRoot, "pitlane.db"),
             Path.Combine(Path.GetTempPath(), "pitlane.db"),
             "",
@@ -35,6 +34,8 @@ public sealed class AttachmentStoreTests : IDisposable
         };
         if (OperatingSystem.IsWindows())
         {
+            // The other separator Windows accepts; on Linux this would duplicate the first case.
+            data.Add("../pitlane.db");
             data.Add(@"C:\Windows\win.ini");
             data.Add(@"\Windows\win.ini");
             data.Add("C:pitlane.db");
