@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Diagnostic messages are on because the runner reports a skipped duplicate test case only there. -->
+    <!-- Turns on diagnosticMessages: the runner reports a skipped duplicate test case only as a diagnostic message. -->
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
