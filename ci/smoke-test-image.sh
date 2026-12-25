@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # smoke-test-image.sh <image-ref>
 #
-# Starts the image with an empty data volume and expects the home page to answer. This is the only
-# check of the built image itself: it starts, the migrations apply and Kestrel serves.
+# Starts the image with an empty data volume and expects the home page and the Blazor script to answer.
+# This is the only check of the built image itself: it starts, the migrations apply, Kestrel serves and the
+# pages can become interactive. Without the script every page still renders, but no form or button works.
 set -euo pipefail
 
 CURL_IMAGE=curlimages/curl:8.24.0
@@ -20,20 +21,22 @@ fail() {
   exit 1
 }
 
-# The probe shares the app's network namespace, so no published port is needed.
+# probe <path> prints the HTTP status. It shares the app's network namespace, so no published port is needed.
 probe() {
   docker run --rm --network "container:$container" "$CURL_IMAGE" \
-    --silent --output /dev/null --write-out '%{http_code}' --max-time 5 http://127.0.0.1:8080/ 2>/dev/null || true
+    --silent --output /dev/null --write-out '%{http_code}' --max-time 5 "http://127.0.0.1:8080$1" 2>/dev/null || true
 }
 
 docker pull --quiet "$CURL_IMAGE" >/dev/null
 deadline=$((SECONDS + TIMEOUT))
 while [ "$SECONDS" -lt "$deadline" ]; do
   [ "$(docker inspect --format '{{.State.Running}}' "$container")" = true ] || fail "the container exited"
-  code=$(probe)
+  code=$(probe /)
   case "$code" in
     200)
-      echo "smoke test passed: the home page answered 200"
+      script_code=$(probe /_framework/blazor.web.js)
+      [ "$script_code" = 200 ] || fail "the Blazor script answered ${script_code:-nothing}"
+      echo "smoke test passed: the home page and the Blazor script answered 200"
       exit 0
       ;;
     "" | 000) sleep 1 ;;
