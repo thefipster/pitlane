@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 .data/
 design-time.db*
 
+
+# Worktrees of Claude Code sessions
+.claude/worktrees/
