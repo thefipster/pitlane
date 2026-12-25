@@ -5,7 +5,7 @@
 # check of the built image itself: it starts, the migrations apply and Kestrel serves.
 set -euo pipefail
 
-CURL_IMAGE=curlimages/curl:8.21.0
+CURL_IMAGE=curlimages/curl:8.24.0
 TIMEOUT=60
 
 image="${1:?usage: smoke-test-image.sh <image-ref>}"

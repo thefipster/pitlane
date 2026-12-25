@@ -14,7 +14,7 @@
 set -euo pipefail
 
 # Pinned by digest, because this container sees every release image. Update by hand.
-TRIVY_IMAGE=ghcr.io/aquasecurity/trivy:0.73.0@sha256:7cced7cae583819fc7806d4cbc0dbbc7cad18b99f7d3e235192e6da8c091045c
+TRIVY_IMAGE=ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 
 image="${1:?usage: scan-image.sh <image-ref> <out-dir>}"
 out="${2:?usage: scan-image.sh <image-ref> <out-dir>}"
